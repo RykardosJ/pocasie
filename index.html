@@ -107,9 +107,34 @@ dialog::backdrop{background:#000a}
 .del{min-width:64px;min-height:44px;color:var(--dim);font-size:14px;text-align:right}
 .main{display:block;width:100%;min-height:50px;border-radius:14px;background:var(--frog);color:#16210a;font-weight:700;margin:12px 0}
 #msg{color:#ffc27a;margin:8px 0}
+@media(hover:hover) and (pointer:fine){
+.hours{scrollbar-width:thin;scrollbar-color:#50535a transparent;padding-bottom:12px}.hours::-webkit-scrollbar{display:block;height:8px}
+.day:hover{background:var(--card)}.main:hover{filter:brightness(1.08)}.round:hover,#place:hover{opacity:.8}.row>button:hover{color:var(--frog)}.plot{cursor:crosshair}
+}
+@media(min-width:900px){
+#app{max-width:1160px;margin:auto;padding:28px 32px 0}
+#hero{float:left;width:420px;height:463px;margin:0 0 4px;border-radius:24px}
+#hero .wrap{padding:0 20px}
+#app>.wrap{max-width:none;padding:0;margin:0}
+#status,#out>section,#out>.main{margin-left:464px}
+#status{margin-top:0;min-height:20px}
+#radar,.nowbox{float:left;clear:left;width:420px}
+#out>.nowbox{margin-left:0}
+#out>section:not(.nowbox){margin-top:22px}
+#out>.main{width:300px;margin-top:22px}
+.hours{margin:0;padding-left:0}
+.det{padding:20px}.plot svg{height:200px}
+footer{clear:both;padding-top:36px}
+dialog{margin:auto;max-width:520px;border-radius:22px}
+}
+@media(min-width:1080px){
+.day{grid-template-columns:84px 44px 90px minmax(0,1fr) 34px;gap:14px;padding:0 8px;min-height:58px}
+.rng{grid-template-columns:38px minmax(0,1fr) 38px;gap:10px}
+}
 </style>
 </head>
 <body>
+<div id="app">
 <div id="hero">
   <svg id="scene" viewBox="0 0 390 430" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
   <div class="wrap" style="height:100%;position:relative">
@@ -126,6 +151,7 @@ dialog::backdrop{background:#000a}
   <div id="out"></div>
   <footer>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD a ECMWF. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>.</footer>
 </main>
+</div>
 
 <dialog id="dPlaces" aria-labelledby="hp"><div class="sheet">
   <header><h2 id="hp">Miesta</h2><button class="round" data-close aria-label="Zavrieť">✕</button></header>
@@ -143,7 +169,7 @@ dialog::backdrop{background:#000a}
   <h3>Zhoda modelov</h3><p>Tri paličky: modely sa takmer zhodujú. Dve: menšie rozdiely. Jedna: predpoveď ber s rezervou, buď sa líšia teploty, alebo jeden model čaká dážď a druhý nie.</p>
   <h3>Rosnička</h3><p>Čím krajších je najbližších 12 hodín, tým vyššie na rebríku sedí.</p>
   <h3>Výstrahy</h3><p>Appka nezobrazuje úradné výstrahy. Pri búrkach a na horách sleduj aj SHMÚ.</p>
-  <h3>Súkromie</h3><p>Miesta sa ukladajú len v tomto telefóne. Súradnice miesta sa posielajú službám Open-Meteo a RainViewer, hľadaný text službe Open-Meteo.</p>
+  <h3>Súkromie</h3><p>Miesta sa ukladajú len v tomto zariadení. Súradnice miesta sa posielajú službám Open-Meteo a RainViewer, hľadaný text službe Open-Meteo.</p>
 </div></dialog>
 
 <script src="calc.js"></script>
@@ -298,7 +324,7 @@ function render(){
   const dn=(d,j)=>d.k===f.dk[i]?'Dnes':new Intl.DateTimeFormat('sk',{timeZone:f.tz,weekday:'short'}).format(d.noon).replace(/^./,x=>x.toUpperCase());
   const dt=d=>new Intl.DateTimeFormat('sk',{timeZone:f.tz,day:'numeric',month:'numeric'}).format(d.noon);
   $('#out').innerHTML=`<div id="radar"></div><section><h2>Po hodinách</h2><div class="hours" tabindex="0" role="group" aria-label="Najbližších 24 hodín">${hrs}</div></section>
-  <section><h2>Práve teraz</h2><dl class="facts">${[['Pocitovo',deg(ip(f.feel))],['Vietor',num(ip(f.wind),0)+' km/h'],['Nárazy',num(f.gust[near],0)+' km/h'],['Vlhkosť',num(ip(f.hum),0)+' %'],['Východ slnka',time(f.rise[f.dk[i]],f.tz)],['Západ slnka',time(f.set[f.dk[i]],f.tz)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${station(p)}</section>
+  <section class="nowbox"><h2>Práve teraz</h2><dl class="facts">${[['Pocitovo',deg(ip(f.feel))],['Vietor',num(ip(f.wind),0)+' km/h'],['Nárazy',num(f.gust[near],0)+' km/h'],['Vlhkosť',num(ip(f.hum),0)+' %'],['Východ slnka',time(f.rise[f.dk[i]],f.tz)],['Západ slnka',time(f.set[f.dk[i]],f.tz)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${station(p)}</section>
   <section><h2>Ďalšie dni</h2><p class="hint">Pri daždi vidíš šancu a rozpätie modelov. Paličky vpravo ukazujú, ako sa modely zhodujú. Ťuknutím na deň ich porovnáš.</p>${D.map((d,j)=>`<button class="day" id="d${d.k}" data-day="${d.k}" aria-expanded="${open===d.k}"><b>${dn(d,j)}<small>${dt(d)}</small></b>${wicon(d.code)}<span class="r">${d.hi>=.5?`${ok(d.prob)?Math.round(d.prob/5)*5+' %<br>':''}${Math.round(d.lo)===Math.round(d.hi)?Math.max(1,Math.round(d.hi)):Math.round(d.lo)+'–'+Math.round(d.hi)} mm`:''}</span><span class="rng"><i>${deg(d.min)}</i><span class="bar"><u style="left:${(d.min-lo)/sp*100}%;right:${(hi-d.max)/sp*100}%"></u></span><span>${deg(d.max)}</span></span>${bars(d.agree)}</button>${open===d.k?detail(f,d):''}`).join('')}</section>`;
   if(open)plot(f,D.find(d=>d.k===open));
   radarCard();
@@ -315,7 +341,7 @@ function detail(f,d){
   return `<div class="det"><p>${a}</p><table><thead><tr><th>Model</th><th>Min</th><th>Max</th><th>Zrážky</th><th>Vietor</th><th>Váha</th></tr></thead><tbody>${d.mod.filter(x=>x.r).map(x=>`<tr><td><span class="key" style="background:${COL[x.m]}"></span>${nm(f,x.m)}</td><td>${deg(x.r[0])}</td><td>${deg(x.r[1])}</td><td>${num(x.p)}</td><td>${num(x.w,0)}</td><td>${Math.round(x.g/G*100)} %</td></tr>`).join('')}</tbody></table><p class="hint" style="margin:6px 0 0">Zrážky v mm, vietor v km/h. Váha platí pre teplotu.</p><div class="plot"><svg role="img" aria-label="Priebeh teploty podľa modelov"></svg></div><div class="tip"></div></div>`;
 }
 function plot(f,d){
-  const el=$('.plot');if(!el||!d)return;const svg=el.firstChild,w=svg.clientWidth,h=150,L=34,Rr=8,I=d.I,ms=d.mod.filter(x=>I.some(i=>ok(f.T[x.m][i]))).map(x=>x.m);
+  const el=$('.plot');if(!el||!d)return;const svg=el.firstChild,w=svg.clientWidth,h=svg.clientHeight||150,L=34,Rr=8,I=d.I,ms=d.mod.filter(x=>I.some(i=>ok(f.T[x.m][i]))).map(x=>x.m);
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
   const v=ms.flatMap(m=>I.map(i=>f.T[m][i])).filter(ok);let lo=Math.floor(Math.min(...v)),hi=Math.ceil(Math.max(...v));if(hi-lo<4){hi=lo+4}
   const X=j=>L+j/(I.length-1)*(w-L-Rr),Y=t=>12+(hi-t)/(hi-lo)*(h-40);
@@ -417,7 +443,7 @@ $('#q').oninput=()=>{clearTimeout(timer);const q=$('#q').value.trim(),me=++qn;ms
   timer=setTimeout(async()=>{try{const r=await get('https://geocoding-api.open-meteo.com/v1/search?count=8&language=sk&name='+encodeURIComponent(q));if(me!==qn)return;
     found=(r.results||[]).map(x=>({id:'g'+x.id,n:x.name,a:[...new Set([x.admin2,x.admin1,x.country])].filter(Boolean).join(', '),lat:x.latitude,lon:x.longitude}));list();msg(found.length?'':'Také miesto som nenašiel.')}catch{if(me===qn)msg('Hľadanie teraz nefunguje. Skontroluj internet.')}},350)};
 $('#geo').onclick=async()=>{msg('Zisťujem polohu…');try{const g=await locate(),lat=+g.latitude.toFixed(3),lon=+g.longitude.toFixed(3),old=S.places.find(x=>x.id==='geo');if(old&&(Math.abs(old.lat-lat)>.02||Math.abs(old.lon-lon)>.02))try{['geo','cal-geo'].forEach(x=>localStorage.removeItem('rosnicka-'+x))}catch{}
-  if(old)Object.assign(old,{lat,lon});choose(old||{id:'geo',n:'Moja poloha',lat,lon})}catch(e){msg(e.code===1?'Prístup k polohe je vypnutý. Povoľ ho v Nastaveniach iPhonu, alebo miesto vyhľadaj.':'Polohu sa nepodarilo zistiť. Skús miesto vyhľadať.')}};
+  if(old)Object.assign(old,{lat,lon});choose(old||{id:'geo',n:'Moja poloha',lat,lon})}catch(e){msg(e.code===1?'Prístup k polohe je vypnutý. Povoľ ho v nastaveniach telefónu alebo prehliadača, alebo miesto vyhľadaj.':'Polohu sa nepodarilo zistiť. Skús miesto vyhľadať.')}};
 $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pick)choose((found||S.places)[b.dataset.pick]);
   else{const [p]=S.places.splice(b.dataset.del,1);try{['','cal-'].forEach(x=>localStorage.removeItem('rosnicka-'+x+p.id))}catch{}if(S.cur===p.id){S.cur=S.places[0]?.id??null;open=null}save('rosnicka',S);list();render();refresh()}};
