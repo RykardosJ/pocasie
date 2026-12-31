@@ -61,7 +61,6 @@ section{margin-top:26px}
 .hr .t{color:var(--dim)}
 .hr .r{color:var(--rain);font-size:13px;min-height:19px}
 .hr svg{width:34px;height:34px;display:block;margin:4px auto}
-.facts{display:flex;justify-content:space-between;gap:8px;margin:0}
 .facts dt{color:var(--dim);font-size:13px}.facts dd{margin:0;font-weight:700;font-size:16px;line-height:1.2;white-space:nowrap}.facts small{display:block;color:var(--dim);font-size:13px;font-weight:500}
 .say{margin:0 0 8px;font-size:15px;line-height:1.35}
 nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--bar);border-top:1px solid var(--line);padding-bottom:var(--sb)}
@@ -83,13 +82,12 @@ body[data-v=mapa] footer{padding:6px 0 8px;font-size:0}body[data-v=mapa] footer 
 body[data-v=dnes] #app{min-height:100dvh;display:flex;flex-direction:column}
 body[data-v=dnes] #hero{flex:1 0 auto;height:auto;min-height:calc(190px + var(--st));max-height:520px}
 #vDnes section{margin-top:12px}#vDnes h2{font-size:18px;margin-bottom:4px}
-#vDnes .hbox h2,#vDnes .nowbox h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#vDnes .nowbox{border-top:1px solid var(--line);padding:9px 0 10px;margin-top:8px}
+#vDnes .hbox h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #vDnes .rb span{height:44px;margin:2px 0}
 .now{padding-top:6px}
 }
 @media(max-width:899px) and (max-height:900px){#frogsay{display:none}#temp{font-size:76px}}
-@media(max-width:899px) and (max-height:740px){#temp{font-size:58px}#cond{font-size:18px}#feel{margin-top:0}#vDnes .rb span{height:32px}#vDnes section{margin-top:8px}.hr svg{margin:1px auto;width:30px;height:30px}#vDnes .vid{margin-top:4px}#vDnes .nowbox{padding:5px 0 6px;margin-top:4px}body[data-v=dnes] #hero{min-height:calc(172px + var(--st))}.now{padding-top:2px}.say{font-size:14px;margin-bottom:4px}}
+@media(max-width:899px) and (max-height:740px){#temp{font-size:58px}#cond{font-size:18px}#feel{margin-top:0}#vDnes .rb span{height:32px}#vDnes section{margin-top:8px}.hr svg{margin:1px auto;width:30px;height:30px}#vDnes .vid{margin-top:4px}body[data-v=dnes] #hero{min-height:calc(172px + var(--st))}.now{padding-top:2px}.say{font-size:14px;margin-bottom:4px}}
 
 .days,.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
 .days th,.cmp th{color:var(--dim);font-weight:500;font-size:13px;line-height:1.2;text-align:right;vertical-align:bottom;padding:0 0 6px 4px}
@@ -208,8 +206,21 @@ body:not([data-v=vys]) #vys{display:none}#vys{margin-top:16px}
 .vn{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px}.vn b{display:block;margin-bottom:2px}.vn.old{border:1px solid #ffc27a}
 nav svg{overflow:visible}#vdot{fill:var(--v);stroke:var(--bar);stroke-width:2;display:none}#vdot[class]{display:block}
 @media(min-width:900px){#vban{margin:0 0 20px}#vys{max-width:760px}nav button{padding:0 14px}}
-@media(max-width:899px) and (max-height:740px){#vban{margin-top:4px;min-height:44px;padding-block:3px}body[data-v=dnes]:has(#vban:not(:empty)) :is(#feel,.vid small){display:none}body[data-v=dnes]:has(#vban:not(:empty)) #hero{min-height:calc(136px + var(--st))}#vban span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:899px) and (max-height:740px){#vban{margin-top:4px;min-height:44px;padding-block:3px}#vban span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:899px){nav button{font-size:11.5px}}
+.now{width:auto;max-width:66%}body:not([data-v=dnes]) #mini,#mini:empty{display:none}#mini{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px;font-weight:600;line-height:1.2}#mini span{display:flex;align-items:center;gap:6px;white-space:nowrap}#mini svg{width:18px;height:18px;fill:none;stroke:var(--ico);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:899px) and (max-height:740px){#mini{margin-top:6px;font-size:13px}#mini svg{width:16px;height:16px}}
+@media(min-width:900px){#mini{justify-content:flex-start;gap:28px;margin:0 0 14px;font-size:15px}}
+body[data-v=dnes] .now{position:absolute;bottom:92px;padding:0}
+@media(max-width:899px) and (max-height:900px){body[data-v=dnes] .now{bottom:46px}}
+@media(max-width:899px) and (max-height:740px){body[data-v=dnes] .now{bottom:38px}}
+#temp{font-size:98px;margin-bottom:8px}
+@media(max-width:899px) and (max-height:900px){#temp{font-size:88px}}
+@media(max-width:899px) and (max-height:740px){#temp{font-size:66px;margin-bottom:4px}}
+.rb i.pr{background:linear-gradient(#9acbf6,#5fa5e0)}.rb i.pn{background:linear-gradient(#fbfcfe,#b4bdc9)}.rb i.ps{background:linear-gradient(165deg,#f7f9fc 42%,#74b3ec 58%)}.rb i:is(.pr,.ps,.pn) em{color:#10202e}
+.hh{position:relative;display:flex;align-items:center}#vDnes .hh h2{margin:0}.ib{width:44px;height:44px;margin:-6px 0;display:grid;place-items:center;color:var(--ico)}
+#bub{position:absolute;z-index:4;left:0;right:0;top:calc(100% + 6px);margin:0;padding:12px 14px;border-radius:14px;background:var(--nsel);border:1px solid var(--ico);font-size:15px;line-height:1.4;box-shadow:0 10px 30px #000b}
+#bub:before{content:"";position:absolute;left:var(--ix,166px);top:-7px;width:12px;height:12px;background:var(--nsel);border:solid var(--ico);border-width:1px 0 0 1px;transform:rotate(45deg)}
 </style>
 </head>
 <body data-v="dnes">
@@ -226,6 +237,7 @@ nav svg{overflow:visible}#vdot{fill:var(--v);stroke:var(--bar);stroke-width:2;di
   </div>
 </div>
 <main class="wrap">
+  <div id="mini"></div>
   <button id="vban" type="button"></button>
   <div id="out"></div>
   <section id="vys" aria-live="polite"></section>
@@ -256,7 +268,7 @@ nav svg{overflow:visible}#vdot{fill:var(--v);stroke:var(--bar);stroke-width:2;di
   <header><h2 id="hi">Odkiaľ je predpoveď</h2><button class="round" data-close aria-label="Zavrieť">✕</button></header>
   <h3>Päť modelov naraz</h3><p>Appka spája český ALADIN (2 km, na 3 dni), nemecké ICON-D2 (2 km, na 2 dni, len západ Slovenska) a ICON-EU (7 km, na 5 dní) a európske ECMWF IFS (9 km) a AIFS (umelá inteligencia) na 10 dní.</p>
   <h3>Učenie z meraní</h3><p>Pre najbližšie stanice SHMÚ porovná predpovede teploty za posledných 30 dní so skutočným meraním. Kto sa mýlil menej, má väčšiu váhu. Najbližšie hodiny opraví aj podľa toho, čo stanica namerala práve teraz. Mimo Slovenska majú modely rovnakú váhu.</p>
-  <h3>Dážď</h3><p>Percentá sú priemer šancí, ktoré udávajú modely. Množstvo v mm je priemer modelov, jednotlivé modely nájdeš v podrobnostiach dňa. Najbližšia hodina spája radar, šance modelov a zrážkomer blízkej stanice. Radar sám v horách a v zime veľa dažďa nevidí. Keď ťukneš, či u teba prší, appka odhad na hodinu a pol prispôsobí a na 6 hodín uprednostní pri zrážkach modely, ktoré to predpovedali správne. Prednosť postupne slabne. Búrky vznikajú rýchlo a vopred sa často nedajú zachytiť.</p>
+  <h3>Dážď a sneh</h3><p>V najbližšej hodine je stĺpec pri šanci od 50 % modrý na dážď, biely na sneh a bielo-modrý na oboje. Či bude pršať alebo snežiť, určujú modely a teplota. Percentá sú priemer šancí, ktoré udávajú modely. Množstvo v mm je priemer modelov, jednotlivé modely nájdeš v podrobnostiach dňa. Najbližšia hodina spája radar, šance modelov a zrážkomer blízkej stanice. Radar sám v horách a v zime veľa dažďa nevidí. Keď ťukneš, či u teba prší, appka odhad na hodinu a pol prispôsobí a na 6 hodín uprednostní pri zrážkach modely, ktoré to predpovedali správne. Prednosť postupne slabne. Búrky vznikajú rýchlo a vopred sa často nedajú zachytiť.</p>
   <h3>Zhoda modelov</h3><p>V podrobnostiach dňa sa píše, či sa modely zhodujú. Na počítači to ukazujú aj paličky v tabuľke: tri znamenajú dobrú zhodu, jedna, že predpoveď treba brať s rezervou. Buď sa líšia teploty, alebo jeden model čaká dážď a druhý nie.</p>
   <h3>Mapa</h3><p>Zrážky: hodinu dozadu je meranie radaru, hodinu dopredu odhad podľa pohybu zrážok, potom priemer modelov. Teplota, oblačnosť a riziko búrok sú priemer modelov po 28 km, preto je mapa hladšia než skutočnosť. Riziko búrok počítam z energie v ovzduší (CAPE), zrážok a z toho, či búrku model priamo hlási. Namerané blesky appka nemá.</p>
   <h3>Rosnička</h3><p>Čím krajších je najbližších 12 hodín, tým vyššie na rebríku sedí.</p>
@@ -307,6 +319,10 @@ function build(raw,cal,obs){
     if(c>=51&&c<95&&ok(p)&&p<25&&r<.1)return 3;
     if(c<51&&p>=60&&r>=.2)return f.temp[i]<.8?71:61;
     return c});
+  // druh zrážok: 0 dážď, 1 sneh, medzi tým oboje; rozhodujú modely, pri jasnej teplote ona
+  f.wt=t.map((_,i)=>{const T0=f.temp[i],V=MS.map(m=>col('weather_code',m)[i]).filter(c=>c>=51&&c<95),s=V.length?V.filter(c=>kind(c)==='snow').length/V.length:null;
+    return T0>3?0:T0<-1?1:s===null?(T0<.3?1:T0>1.5?0:.5):s>=.75?1:s<=.25?0:.5});
+  f.code=f.code.map((c,i)=>{const k=c>=51&&c<95&&![56,57,66,67].includes(c)?kind(c):'';if(!k)return c;const w=f.wt[i],r=f.rain[i];return w===.5?68:w===1&&k==='rain'?(r>=2?75:r>=1?73:71):w===0&&k==='snow'?(r>=4?65:r>=1.5?63:61):c});
   // pocitová teplota: rozdiel oproti skutočnej z modelu, pripočítaný k predpovedi
   f.feel=t.map((_,i)=>{const d=mean(MS.map(m=>{const a=col('apparent_temperature',m)[i],b=col('temperature_2m',m)[i];return ok(a)&&ok(b)?a-b:null}));return ok(f.temp[i])&&d!==null?f.temp[i]+d:null});
   const AT=series('apparent_temperature');
@@ -340,7 +356,7 @@ function summary(f,I,rain){
   return Math.round(mean(c.map(x=>x<=3?x:3)));
 }
 const kind=c=>!ok(c)?'cloud':c<=1?'sun':c===2?'part':c===3?'cloud':c<=48?'fog':c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':'rain';
-const WORD={0:'Jasno',1:'Prevažne jasno',2:'Polooblačno',3:'Zamračené',45:'Hmla',48:'Mrznúca hmla',51:'Slabé mrholenie',53:'Mrholenie',55:'Husté mrholenie',56:'Mrznúce mrholenie',57:'Mrznúce mrholenie',61:'Slabý dážď',63:'Dážď',65:'Silný dážď',66:'Mrznúci dážď',67:'Silný mrznúci dážď',71:'Slabé sneženie',73:'Sneženie',75:'Husté sneženie',77:'Snehové zrná',80:'Slabé prehánky',81:'Prehánky',82:'Prudké prehánky',85:'Snehové prehánky',86:'Silné snehové prehánky',95:'Búrky',96:'Búrky s krúpami',99:'Silné búrky s krúpami'};
+const WORD={0:'Jasno',1:'Prevažne jasno',2:'Polooblačno',3:'Zamračené',45:'Hmla',48:'Mrznúca hmla',51:'Slabé mrholenie',53:'Mrholenie',55:'Husté mrholenie',56:'Mrznúce mrholenie',57:'Mrznúce mrholenie',61:'Slabý dážď',63:'Dážď',65:'Silný dážď',66:'Mrznúci dážď',67:'Silný mrznúci dážď',68:'Dážď so snehom',71:'Slabé sneženie',73:'Sneženie',75:'Husté sneženie',77:'Snehové zrná',80:'Slabé prehánky',81:'Prehánky',82:'Prudké prehánky',85:'Snehové prehánky',86:'Silné snehové prehánky',95:'Búrky',96:'Búrky s krúpami',99:'Silné búrky s krúpami'};
 
 /* ---------- ikony a scéna ---------- */
 const CL='M10 25a6 6 0 0 1 .8-12A8 8 0 0 1 26 14.6 5.3 5.3 0 0 1 25.500 25z';
@@ -352,9 +368,10 @@ function wicon(c,day=1){
   else if(k==='part')b=orb(22,11,7)+cloud('var(--cl2)',2);
   else if(k==='cloud')b=cloud('var(--cl)',-1);
   else if(k==='fog')b=cloud('var(--cl)',-5)+'<path d="M7 24h20M10 29h15" stroke="var(--cl)" stroke-width="2.4" stroke-linecap="round"/>';
-  else if(k==='snow')b=cloud('var(--cl)',-5)+'<g fill="#fff"><circle cx="11" cy="25" r="2"/><circle cx="18" cy="29" r="2"/><circle cx="24" cy="24" r="2"/></g>';
+  else if(k==='snow')b=cloud('var(--cl)',-5)+'<g stroke="#f2f5f9" stroke-width="1.500" stroke-linecap="round"><path d="M9.5 23.3v6.400M6.7 24.9l5.600 3.200M12.3 24.9l-5.600 3.200"/><path d="M17.5 26.3v6.400M14.7 27.9l5.600 3.200M20.3 27.9l-5.600 3.200"/><path d="M25.5 23.3v6.400M22.7 24.9l5.600 3.200M28.3 24.9l-5.600 3.200"/></g>';
+  else if(c===68)b=cloud('var(--cl)',-5)+'<path d="M10.500 24l-2 5M26 24l-2 5" stroke="#7fbdf2" stroke-width="2.600" stroke-linecap="round"/><g stroke="#f2f5f9" stroke-width="1.500" stroke-linecap="round"><path d="M17.3 24.8v6.400M14.5 26.4l5.600 3.200M20.1 26.4l-5.600 3.200"/></g>';
   else if(k==='storm')b=cloud('#8d939d',-5)+'<path d="M18 19l-5 7h4l-2 7 7-9h-4l2-5z" fill="#ffd257"/>';
-  else b=cloud('var(--cl)',-5)+'<path d="M12 24l-2 5M18 24l-2 5M24 24l-2 5" stroke="var(--rain)" stroke-width="2.6" stroke-linecap="round"/>';
+  else b=cloud('var(--cl)',-5)+'<path d="M12 24l-2 5M18 24l-2 5M24 24l-2 5" stroke="#7fbdf2" stroke-width="2.6" stroke-linecap="round"/>';
   return `<svg class="w" viewBox="0 0 34 34" role="img" aria-label="${lab}">${b}</svg>`;
 }
 const SKY={day:{sun:['#1767ab','#5aa9d8'],part:['#2a6799','#6d9fc0'],cloud:['#45596b','#74868f'],fog:['#565f66','#858c8e'],rain:['#2c4256','#536d7c'],snow:['#4a5f77','#8396a8'],storm:['#262b40','#4d5068']},
@@ -416,25 +433,23 @@ function render(){
   if(c)try{P=build(c.raw,load('rosnicka-cal-'+p.id,null),obsFor(p))}catch(e){console.error(e)}
   const last=P&&P.t[P.t.length-1];
   if(!P||!P.days.length||Date.now()>last){
-    P=null;scene(1,1,4);$('#temp').textContent='';$('#cond').textContent=p?'Čakám na predpoveď':'Kde ťa zaujíma počasie?';$('#feel').textContent='';$('#frogsay p').textContent='';
+    P=null;scene(1,1,4);$('#temp').textContent='';$('#cond').textContent=p?'Čakám na predpoveď':'Kde ťa zaujíma počasie?';$('#feel').textContent='';$('#mini').textContent='';$('#frogsay p').textContent='';
     $('#out').innerHTML=p?'':'<button class="main" data-places>Vybrať miesto</button>';return}
   const f=P,now=Date.now();let i=0;while(i<f.t.length-2&&f.t[i+1]<=now)i++;
   const w=Math.min(1,Math.max(0,(now-f.t[i])/H)),ip=a=>ok(a[i])&&ok(a[i+1])?a[i]*(1-w)+a[i+1]*w:a[i],near=w>.5?i+1:i,S=soon(f);
   let code=f.code[near];const wetNow=S&&S[0].p>=.6;
-  if(S){if(wetNow&&!(code>=51))code=f.temp[near]<.8?71:61;else if(S[0].p<.12&&code>=51)code=3}
+  if(S){if(wetNow&&!(code>=51))code=[61,68,71][f.wt[near]*2];else if(S[0].p<.12&&code>=51)code=3}
   const hx=$('.hours')?.scrollLeft||0;
   const today=f.days.find(d=>d.k===f.dk[i]),rung=Math.min(rungOf(f,i),S&&S[0].p>=.5?1:4);
   $('#temp').textContent=deg(ip(f.temp));$('#cond').textContent=WORD[code]||'';
-  $('#feel').textContent=today?`Dnes ${deg(today.min)} až ${deg(today.max)}`:'';$('#frogsay p').textContent=SAY[rung];
+  $('#feel').textContent=`Pocitovo ${deg(ip(f.feel))}`+(today?`, dnes ${deg(today.min)} až ${deg(today.max)}`:'');const mi=(l,d,t)=>`<span><svg viewBox="0 0 20 20" role="img" aria-label="${l}"><path d="${d}"/></svg>${t}</span>`;$('#mini').innerHTML=mi('Vietor','M2 8h9.500a2.700 2.700 0 1 0-2.500-3.700M2 12h13a2.600 2.600 0 1 1-2.400 3.600',num(ip(f.wind),0)+' km/h, nárazy '+num(f.gust[near],0))+mi('Vlhkosť','M10 2.500c3 3.700 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5.300 5-9z',num(ip(f.hum),0)+' %')+mi('Slnko od východu do západu','M2 16h16M5.500 16a4.500 4.500 0 0 1 9 0M10 3v4M3.500 8.500l2 2M16.500 8.500l-2 2',time(f.rise[f.dk[i]],f.tz)+' – '+time(f.set[f.dk[i]],f.tz));$('#frogsay p').textContent=SAY[rung];
   // kód dažďa platí za predošlú hodinu, preto sa berie z ďalšieho kroku
   const shown=j=>f.code[j+1]>=51?f.code[j+1]:f.code[j]>=51?3:f.code[j],dry=S&&mean(S.map(x=>x.p))<.3;
   let hrs='';for(let j=i;j<Math.min(i+25,f.t.length-1);j++)hrs+=`<div class="hr"><div class="t">${j===i?'Teraz':f.hour(f.t[j])+':00'}</div>${wicon(j===i?code:shown(j),f.day[j]??1)}<b>${deg(j===i?ip(f.temp):f.temp[j])}</b><div class="r">${pct(j===i&&S?mean(S.map(x=>x.p))*100:f.prob[j+1])}${f.rain[j+1]>=.1&&!(j===i&&dry)?'<br>'+num(f.rain[j+1])+' mm':''}</div></div>`;
   const D=f.days.filter(d=>d.k>=f.dk[i]);
   const dn=(d,j)=>d.k===f.dk[i]?'Dnes':new Intl.DateTimeFormat('sk',{timeZone:f.tz,weekday:'short'}).format(d.noon).replace(/^./,x=>x.toUpperCase());
   const dt=d=>new Intl.DateTimeFormat('sk',{timeZone:f.tz,day:'numeric',month:'numeric'}).format(d.noon);
-  const fact=(a,b,c)=>`<div><dt>${a}</dt><dd>${b}${c?`<small>${c}</small>`:''}</dd></div>`;
-  $('#out').innerHTML=`<div id="vDnes"><div id="radar"></div><section class="hbox"><h2>Po hodinách</h2><div class="hours" tabindex="0" role="group" aria-label="Najbližších 24 hodín">${hrs}</div></section>
-  <section class="nowbox"><h2>Práve teraz</h2><dl class="facts">${fact('Pocitovo',deg(ip(f.feel)))}${fact('Vietor',num(ip(f.wind),0)+' km/h','nárazy '+num(f.gust[near],0))}${fact('Vlhkosť',num(ip(f.hum),0)+' %')}${fact('Slnko',time(f.rise[f.dk[i]],f.tz),'do '+time(f.set[f.dk[i]],f.tz))}</dl></section></div>
+  $('#out').innerHTML=`<div id="vDnes"><div id="radar"></div><section class="hbox"><h2>Po hodinách</h2><div class="hours" tabindex="0" role="group" aria-label="Najbližších 24 hodín">${hrs}</div></section></div>
   <section id="vDni"><h2>Ďalšie dni</h2><p class="hint">Ťuknutím na deň porovnáš modely a uvidíš priebeh po hodinách.</p><table class="days"><thead><tr><th>Deň</th><th></th>${HEAD}<th class="pc">Nárazy<small>km/h</small></th><th class="pc">Zhoda<small>modelov</small></th></tr></thead><tbody>${D.map((d,j)=>`<tr class="day" data-day="${d.k}"><td><button id="d${d.k}" aria-expanded="${open===d.k}">${dn(d,j)}<small>${dt(d)}</small></button></td><td>${wicon(d.code)}</td>${cells([d.min,d.max],d.a,d.rain,d.prob,d.w)}<td class="pc">${num(d.gust,0)}</td><td class="pc">${bars(d.agree)}</td></tr>${open===d.k?`<tr><td colspan="9" class="dt">${detail(f,d)}</td></tr>`:''}`).join('')}</tbody></table>${station(p)}${hitText(p)?`<p class="hint">${hitText(p)}</p>`:''}</section>`;
   if(open)plot(f,D.find(d=>d.k===open));
   if(hx)$('.hours').scrollLeft=hx;
@@ -576,14 +591,14 @@ function soon(f){
 }
 function radarCard(){
   const el=$('#radar');if(!el)return;const p=place(),S=soon(P);if(!S){el.innerHTML=P&&amount()?`<section><h2>Najbližšia hodina</h2><p class="say">${amount()}</p></section>`:'';return}
-  const now=Date.now(),T=m=>time(now+m*6e4,P.tz),mx=S.reduce((a,x)=>x.p>a.p?x:a),snow=P.temp[P.t.findIndex(x=>x>now)]<.8,co=snow?'snežiť':'pršať',seen=seenNow(p);
+  const now=Date.now(),T=m=>time(now+m*6e4,P.tz),mx=S.reduce((a,x)=>x.p>a.p?x:a),wt=m=>(P.wt[P.t.findIndex(t=>t>now+m*6e4)]??0)*2,co=['pršať','pršať a snežiť','snežiť'][wt(mx.m)],je=['prší','prší a sneží','sneží'][wt(0)],bol=$('#bub')?.hidden===false,seen=seenNow(p);
   let s;
-  if(S[0].p>=.5){const e=S.find(x=>x.p<.35);s=`${seen?.sure?`U teba ${snow?'sneží':'prší'}.`:`Teraz tu zrejme ${snow?'sneží':'prší'}.`} ${e?`Okolo ${T(e.m)} by to mohlo ustať.`:`Do ${T(60)} to asi neprestane.`}`}
+  if(S[0].p>=.5){const e=S.find(x=>x.p<.35);s=`${seen?.sure?`U teba ${je}.`:`Teraz tu zrejme ${je}.`} ${e?`Okolo ${T(e.m)} by to mohlo ustať.`:`Do ${T(60)} to asi neprestane.`}`}
   else if(mx.p<.15)s=`Do ${T(60)} zrážky nečakám.`;
   else{const e=S.find(x=>x.p>=Math.min(.5,mx.p));s=mx.p>=.5?`Okolo ${T(e.m)} začne asi ${co}.`:`Do ${T(60)} môže ${co}, šanca je asi ${Math.round(mx.p*20)*5} %.`}
   const tmp=m=>{const at=now+m*6e4,j=P.t.findIndex(x=>x>at),a=P.temp[j-1],c=P.temp[j];return j>0&&ok(a)&&ok(c)?num(a+(c-a)*(at-P.t[j-1])/(P.t[j]-P.t[j-1]),1).replace('-','−')+'°':'–'};
   const b=(w,t)=>`<button data-vidim="${w}" aria-pressed="${!!seen?.sure&&seen.wet===!!w}">${t}</button>`;
-  el.innerHTML=`<section><h2>Najbližšia hodina</h2><p class="say">${s} ${amount()}</p><div class="rb" role="img" aria-label="Teplota a šanca na zrážky po desiatich minútach: ${S.map(x=>`${T(x.m)} ${tmp(x.m)}, ${Math.round(x.p*100)} %`).join('; ')}">${S.map(x=>{const q=`<em>${Math.round(x.p*100)} %</em>`;return `<div><b>${tmp(x.m)}</b><span>${q}<i style="height:${Math.round(x.p*100)}%">${q}</i></span>${T(x.m)}</div>`}).join('')}</div>
+  el.innerHTML=`<section><div class="hh"><h2>Najbližšia hodina</h2><button class="ib" aria-label="Viac o najbližšej hodine" aria-expanded="${bol}" aria-controls="bub"><svg width="22" height="22" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="13" r="10.500"/><path d="M13 12v6M13 8v.1"/></svg></button><p id="bub"${bol?'':' hidden'}>${s} ${amount()}</p></div><div class="rb" role="img" aria-label="Teplota a šanca na zrážky po desiatich minútach: ${S.map(x=>`${T(x.m)} ${tmp(x.m)}, ${Math.round(x.p*100)} %${x.p<.5?'':[' dážď',' dážď so snehom',' sneh'][wt(x.m)]}`).join('; ')}">${S.map(x=>{const q=`<em>${Math.round(x.p*100)} %</em>`;return `<div><b>${tmp(x.m)}</b><span>${q}<i class="${x.p<.5?'':['pr','ps','pn'][wt(x.m)]}" style="height:${Math.round(x.p*100)}%">${q}</i></span>${T(x.m)}</div>`}).join('')}</div>
   <div class="vid" role="group" aria-label="Čo vidíš z okna?"><span>Čo vidíš z okna?<small>${seen?.sure?`Beriem do úvahy od ${time(seen.at,P.tz)}`:'Spresní to odhad'}</small></span>${b(1,'Prší')}${b(0,'Neprší')}</div></section>`;
 }
 
@@ -641,6 +656,7 @@ async function warnLoad(){
   }catch(e){console.error(e);verr=true;vtry-=4*6e4}
   warn();
 }
+document.addEventListener('click',e=>{const b=$('#bub'),i=$('.ib');if(!b)return;const o=e.target.closest('.ib')&&b.hidden;b.hidden=!o;i.setAttribute('aria-expanded',!!o);b.style.setProperty('--ix',i.offsetLeft+16+'px')});
 $('#vban').onclick=()=>show('vys');$('#vys').onclick=e=>{if(e.target.closest('[data-places]'))sheet()};
 
 /* ---------- mapa ---------- */

@@ -87,6 +87,10 @@ function build(raw,cal,obs){
     if(c>=51&&c<95&&ok(p)&&p<25&&r<.1)return 3;
     if(c<51&&p>=60&&r>=.2)return f.temp[i]<.8?71:61;
     return c});
+  // druh zrážok: 0 dážď, 1 sneh, medzi tým oboje; rozhodujú modely, pri jasnej teplote ona
+  f.wt=t.map((_,i)=>{const T0=f.temp[i],V=MS.map(m=>col('weather_code',m)[i]).filter(c=>c>=51&&c<95),s=V.length?V.filter(c=>kind(c)==='snow').length/V.length:null;
+    return T0>3?0:T0<-1?1:s===null?(T0<.3?1:T0>1.5?0:.5):s>=.75?1:s<=.25?0:.5});
+  f.code=f.code.map((c,i)=>{const k=c>=51&&c<95&&![56,57,66,67].includes(c)?kind(c):'';if(!k)return c;const w=f.wt[i],r=f.rain[i];return w===.5?68:w===1&&k==='rain'?(r>=2?75:r>=1?73:71):w===0&&k==='snow'?(r>=4?65:r>=1.5?63:61):c});
   // pocitová teplota: rozdiel oproti skutočnej z modelu, pripočítaný k predpovedi
   f.feel=t.map((_,i)=>{const d=mean(MS.map(m=>{const a=col('apparent_temperature',m)[i],b=col('temperature_2m',m)[i];return ok(a)&&ok(b)?a-b:null}));return ok(f.temp[i])&&d!==null?f.temp[i]+d:null});
   const AT=series('apparent_temperature');
@@ -120,7 +124,7 @@ function summary(f,I,rain){
   return Math.round(mean(c.map(x=>x<=3?x:3)));
 }
 const kind=c=>!ok(c)?'cloud':c<=1?'sun':c===2?'part':c===3?'cloud':c<=48?'fog':c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':'rain';
-const WORD={0:'Jasno',1:'Prevažne jasno',2:'Polooblačno',3:'Zamračené',45:'Hmla',48:'Mrznúca hmla',51:'Slabé mrholenie',53:'Mrholenie',55:'Husté mrholenie',56:'Mrznúce mrholenie',57:'Mrznúce mrholenie',61:'Slabý dážď',63:'Dážď',65:'Silný dážď',66:'Mrznúci dážď',67:'Silný mrznúci dážď',71:'Slabé sneženie',73:'Sneženie',75:'Husté sneženie',77:'Snehové zrná',80:'Slabé prehánky',81:'Prehánky',82:'Prudké prehánky',85:'Snehové prehánky',86:'Silné snehové prehánky',95:'Búrky',96:'Búrky s krúpami',99:'Silné búrky s krúpami'};
+const WORD={0:'Jasno',1:'Prevažne jasno',2:'Polooblačno',3:'Zamračené',45:'Hmla',48:'Mrznúca hmla',51:'Slabé mrholenie',53:'Mrholenie',55:'Husté mrholenie',56:'Mrznúce mrholenie',57:'Mrznúce mrholenie',61:'Slabý dážď',63:'Dážď',65:'Silný dážď',66:'Mrznúci dážď',67:'Silný mrznúci dážď',68:'Dážď so snehom',71:'Slabé sneženie',73:'Sneženie',75:'Husté sneženie',77:'Snehové zrná',80:'Slabé prehánky',81:'Prehánky',82:'Prudké prehánky',85:'Snehové prehánky',86:'Silné snehové prehánky',95:'Búrky',96:'Búrky s krúpami',99:'Silné búrky s krúpami'};
 function rungOf(f,i){
   const I=[];for(let j=i;j<Math.min(i+12,f.t.length);j++)I.push(j);
   const r=I.slice(1).map(j=>f.rain[j]).filter(ok).reduce((a,b)=>a+b,0),c=summary(f,I,r),k=kind(c),g=Math.max(0,...I.map(j=>f.gust[j]).filter(ok));
