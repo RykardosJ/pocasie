@@ -18,7 +18,7 @@
 @font-face{font-family:Baloo;src:url(baloo-latin.woff2);font-weight:400 800;unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2212}
 @font-face{font-family:Figtree;src:url(figtree-latin-ext.woff2);font-weight:300 900;unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20C0}
 @font-face{font-family:Figtree;src:url(figtree-latin.woff2);font-weight:300 900;unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2212}
-:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:dark;--eu:#3987e5;--ifs:#d95926;--ai:#199e70;--ald:#c98500;--d2:#d55181}
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:dark;--eu:#3987e5;--ifs:#d95926;--ai:#199e70;--ald:#c98500;--d2:#d55181;--wn3:#9085e9}
 :root[data-t=prirodzena]{--bg:#131416;--card:#1d1e21;--line:#303237;--ink:#f4f4f2;--dim:#a9acb2;--frog:#8fd14a;--rain:#7fbdf2;--bar:#1a1b1e;--edge:transparent;--mut:#50535a;--onr:#10202e;--onf:#16210a;--glass:#131416d9;--estc:#44688a;--nsel:#2b2d31;--cl:#aeb4bd;--cl2:#d5d9df;--ico:#f4f4f2;--gt:linear-gradient(#f4f4f2,#f4f4f2);--gh:linear-gradient(#f4f4f2,#f4f4f2);--gr:linear-gradient(#7fbdf2,#7fbdf2);--gs:linear-gradient(#3a3c42,#3a3c42);--ons:#f4f4f2;--hico:#f4f4f2}
 :root[data-t=zlata]{--bg:#0a0907;--card:#17140d;--line:#352c18;--ink:#f7f0dd;--dim:#b5a783;--frog:#e2b64d;--rain:#e2b64d;--bar:#110f0a;--edge:#3a2f17;--mut:#5a4a28;--onr:#1a1203;--onf:#1a1203;--glass:#0a0907d9;--estc:#8f7433;--nsel:#2a2212;--cl:#b3a587;--cl2:#d9cba9;--ico:#e2b64d;--gt:linear-gradient(170deg,#fff1c4 5%,#e9c25c 45%,#b08228 95%);--gh:linear-gradient(170deg,#fff8e0 10%,#ffe08a 60%,#f0c04e);--gr:linear-gradient(#f0cd74,#b98a2e);--gs:linear-gradient(#efca6c,#bd8f33);--ons:#1a1203;--hico:#ffe08a}
 :root[data-t=ruzova]{--bg:#0c080a;--card:#1b1217;--line:#3a2530;--ink:#fbeef3;--dim:#c09dac;--frog:#f290b7;--rain:#f290b7;--bar:#140d11;--edge:#422838;--mut:#644355;--onr:#2a0a18;--onf:#2a0a18;--glass:#0c080ad9;--estc:#93506d;--nsel:#2c1a23;--cl:#b89daa;--cl2:#dcc3cf;--ico:#f290b7;--gt:linear-gradient(170deg,#ffe3ee 5%,#f58fb8 50%,#cc5f8b 95%);--gh:linear-gradient(170deg,#fff4f8 10%,#ffc3da 60%,#fa9cc1);--gr:linear-gradient(#f9acca,#d0668f);--gs:linear-gradient(#f9acca,#d0668f);--ons:#2a0a18;--hico:#ffc3da}
@@ -246,7 +246,7 @@ body[data-v=dnes] .now{position:absolute;bottom:92px;padding:0}
   <h3 style="margin-top:26px">Widget pre iPhone</h3><p class="hint">Predpoveď so žabkou priamo na ploche. Potrebuje bezplatnú appku Scriptable a robí sa na iPhone.</p>
   <ol class="kroky"><li>Nainštaluj si <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable z App Store</a>.</li><li>Skopíruj skript:<button class="main" id="kopia" disabled>Pripravujem skript…</button></li><li>V Scriptable ťukni na <b>+</b> vpravo hore a skript vlož. Potom ťukni na jeho názov hore a premenuj ho na Rosnička.</li><li>Spusti ho tlačidlom prehrávania, vyber miesto a farby.</li><li>Na ploche podrž prst na prázdnom mieste, zvoľ Upraviť a Pridať widget, nájdi Scriptable a vyber veľkosť.</li><li>Podrž prst na novom widgete, zvoľ Upraviť widget a v riadku Script vyber Rosnička.</li></ol>
   <p class="hint">Widget počíta s tými istými modelmi a meraniami ako appka, ale bez radaru a bez toho, čo hlásiš z okna. iPhone ho obnovuje sám, zvyčajne raz za 15 až 30 minút.</p></section>
-  <footer>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD a ECMWF. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Výstrahy: SHMÚ cez <a href="https://meteoalarm.org/">MeteoAlarm</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>.</footer>
+  <footer>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD, ECMWF a Google DeepMind. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Výstrahy: SHMÚ cez <a href="https://meteoalarm.org/">MeteoAlarm</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>.</footer>
 </main>
 <nav aria-label="Obrazovky">
   <button data-view="dnes" aria-current="page"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="5"/><path d="M13 2.500v2.500M13 21v2.500M2.500 13H5M21 13h2.500M5.600 5.600l1.800 1.800M18.600 18.600l1.800 1.800M20.400 5.600l-1.800 1.800M7.400 18.600l-1.800 1.800"/></svg>Dnes</button>
@@ -267,7 +267,7 @@ body[data-v=dnes] .now{position:absolute;bottom:92px;padding:0}
 
 <dialog id="dInfo" aria-labelledby="hi"><div class="sheet">
   <header><h2 id="hi">Odkiaľ je predpoveď</h2><button class="round" data-close aria-label="Zavrieť">✕</button></header>
-  <h3>Päť modelov naraz</h3><p>Appka spája český ALADIN (2 km, na 3 dni), nemecké ICON-D2 (2 km, na 2 dni, len západ Slovenska) a ICON-EU (7 km, na 5 dní) a európske ECMWF IFS (9 km) a AIFS (umelá inteligencia) na 10 dní.</p>
+  <h3>Šesť modelov naraz</h3><p>Appka spája český ALADIN (2 km, na 3 dni), nemecké ICON-D2 (2 km, na 2 dni, len západ Slovenska) a ICON-EU (7 km, na 5 dní) a európske ECMWF IFS (9 km) a AIFS (umelá inteligencia) na 10 dní. Šiesty je Google WeatherNext 3 (5 km pri teplote, umelá inteligencia), jeden z modelov, z ktorých skladá predpoveď aj Google. Jeho staršie predpovede nie sú dostupné, preto dostane najviac takú váhu ako najlepší overený model.</p>
   <h3>Učenie z meraní</h3><p>Pre najbližšie stanice SHMÚ porovná predpovede teploty za posledných 30 dní so skutočným meraním. Kto sa mýlil menej, má väčšiu váhu. Najbližšie hodiny opraví aj podľa toho, čo stanica namerala práve teraz. Mimo Slovenska majú modely rovnakú váhu.</p>
   <h3>Dážď a sneh</h3><p>V najbližšej hodine je stĺpec modrý na dážď, biely na sneh a bielo-modrý na oboje. Rovnako sú zafarbené zrážky v podrobnostiach dňa. Či bude pršať alebo snežiť, určujú modely a teplota. Percentá sú priemer šancí, ktoré udávajú modely. Množstvo v mm je priemer modelov, jednotlivé modely nájdeš v podrobnostiach dňa. Najbližšia hodina spája radar, šance modelov a zrážkomer blízkej stanice. Radar sám v horách a v zime veľa dažďa nevidí. Keď ťukneš, či u teba prší, appka odhad na hodinu a pol prispôsobí a na 6 hodín uprednostní pri zrážkach modely, ktoré to predpovedali správne. Prednosť postupne slabne. Búrky vznikajú rýchlo a vopred sa často nedajú zachytiť.</p>
   <h3>Zhoda modelov</h3><p>V podrobnostiach dňa sa píše, či sa modely zhodujú. Na počítači to ukazujú aj paličky v tabuľke: tri znamenajú dobrú zhodu, jedna, že predpoveď treba brať s rezervou. Buď sa líšia teploty, alebo jeden model čaká dážď a druhý nie.</p>
@@ -275,7 +275,7 @@ body[data-v=dnes] .now{position:absolute;bottom:92px;padding:0}
   <h3>Rosnička</h3><p>Čím krajších je najbližších 12 hodín, tým vyššie na rebríku sedí.</p>
   <h3>Výstrahy</h3><p>Úradné výstrahy vydáva SHMÚ pre celé okresy, appka ich preberá cez MeteoAlarm. Neobnovujú sa hneď, preto je pri nich čas posledného overenia. Keď ide o bezpečnosť, pozri aj <a href="https://www.shmu.sk/sk/?page=987" target="_blank" rel="noopener">stránku SHMÚ</a>.</p>
   <h3>Súkromie</h3><p>Miesta sa ukladajú len v tomto zariadení. Súradnice miesta a siete bodov okolo neho sa posielajú službám Open-Meteo a RainViewer, hľadaný text službe Open-Meteo.</p>
-  <h3>Zdroje</h3><p>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD a ECMWF. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Výstrahy: SHMÚ cez <a href="https://meteoalarm.org/">MeteoAlarm</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>. Hranice a rieky: Natural Earth. Hranice okresov: SHMÚ, zjednodušené.</p>
+  <h3>Zdroje</h3><p>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD, ECMWF a Google DeepMind. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Výstrahy: SHMÚ cez <a href="https://meteoalarm.org/">MeteoAlarm</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>. Hranice a rieky: Natural Earth. Hranice okresov: SHMÚ, zjednodušené.</p>
 </div></dialog>
 
 <script src="calc.js"></script>
@@ -291,8 +291,8 @@ const num=(v,d=1)=>ok(v)?v.toFixed(d).replace('.',','):'–';
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 
-const M={ald:'chmi_aladin_central_europe_2km',d2:'dwd_icon_d2',eu:'dwd_icon_eu',ifs:'ecmwf_ifs',ai:'ecmwf_aifs025_single'}, MS=Object.keys(M);
-const NM={ald:'ALADIN',d2:'ICON-D2',eu:'ICON-EU',ifs:'ECMWF IFS',ai:'ECMWF AIFS'};
+const M={ald:'chmi_aladin_central_europe_2km',d2:'dwd_icon_d2',eu:'dwd_icon_eu',ifs:'ecmwf_ifs',ai:'ecmwf_aifs025_single',wn3:'google_weathernext3_ensemble_mean'}, MS=Object.keys(M);
+const NM={ald:'ALADIN',d2:'ICON-D2',eu:'ICON-EU',ifs:'ECMWF IFS',ai:'ECMWF AIFS',wn3:'Google WeatherNext 3'};
 const VARS='temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,is_day';
 let S=load('rosnicka',{places:[],cur:null}), P=null, open=null, view='dnes', sc=null, seq=0, lastTry=0;
 
@@ -458,16 +458,16 @@ function render(){
 }
 function station(p){
   const c=load('rosnicka-cal-'+p.id,null);if(!c?.st?.length)return'';
-  const best=Object.entries(c.A).sort((a,b)=>a[1].e-b[1].e)[0],r=c.res;
-  return `<p class="hint" style="margin:14px 0 0">${r?`Stanica ${esc(r.n)} (${Math.round(r.km)} km) o ${time(r.at*1000,P.tz)} namerala ${num(r.t)} °C. `:''}${best?`Teplotu tu za posledné týždne najlepšie trafil ${NM[best[0]]}, preto má najväčšiu váhu.`:''}</p>`;
+  const best=Object.entries(c.A).filter(x=>x[0]!=='wn3').sort((a,b)=>a[1].e-b[1].e)[0],r=c.res;
+  return `<p class="hint" style="margin:14px 0 0">${r?`Stanica ${esc(r.n)} (${Math.round(r.km)} km) o ${time(r.at*1000,P.tz)} namerala ${num(r.t)} °C. `:''}${best?`Teplotu tu za posledné týždne z predpovedí deň vopred najlepšie trafil ${NM[best[0]]}, preto má veľkú váhu.`:''}</p>`;
 }
 const COL=Object.fromEntries(MS.map(m=>[m,`var(--${m})`])),nm=(f,m)=>NM[m];
 function detail(f,d){
   const a=d.agree?['','Modely sa rozchádzajú, ber to s rezervou.','Modely sa zhodujú približne.','Modely sa dobre zhodujú.'][d.agree]:'Na porovnanie je dostupný len jeden model.';
   const U=d.mod.filter(x=>x.r),G=U.reduce((s,x)=>s+x.g,0);
   return `<div class="det"><p>${a}</p>
-  <table class="cmp"><thead><tr><th>Model</th>${HEAD}</tr></thead><tbody>${U.map(x=>`<tr><td><span class="key" style="background:${COL[x.m]}"></span>${NM[x.m].replace('ECMWF ','')}<small>váha ${Math.round(x.g/G*100)} %</small></td>${cells(x.r,x.a,x.p,x.c,x.w)}</tr>`).join('')}<tr class="sum"><td>Spolu</td>${cells([d.min,d.max],d.a,d.rain,d.prob,d.w)}</tr></tbody></table>
-  <p class="hint" style="margin:8px 0 0">Vietor a šanca sú najvyššie hodnoty dňa. Váha platí pre teplotu.${U.some(x=>x.m==='ald')?' ALADIN šancu neudáva.':''}</p>
+  <table class="cmp"><thead><tr><th>Model</th>${HEAD}</tr></thead><tbody>${U.map(x=>`<tr><td><span class="key" style="background:${COL[x.m]}"></span>${NM[x.m].replace(/^(ECMWF|Google) /,'').replace('Next 3','Next')}<small>váha ${Math.round(x.g/G*100)} %</small></td>${cells(x.r,x.a,x.p,x.c,x.w)}</tr>`).join('')}<tr class="sum"><td>Spolu</td>${cells([d.min,d.max],d.a,d.rain,d.prob,d.w)}</tr></tbody></table>
+  <p class="hint" style="margin:8px 0 0">Vietor a šanca sú najvyššie hodnoty dňa. Váha platí pre teplotu.${U.some(x=>x.m==='wn3')?U.some(x=>x.m==='ald')?' ALADIN a WeatherNext šancu neudávajú.':' WeatherNext šancu neudáva.':U.some(x=>x.m==='ald')?' ALADIN šancu neudáva.':''}</p>
   <h3>Po hodinách</h3><div class="plot"><p class="cap">Teplota podľa modelov</p><svg class="pt" role="img" aria-label="Priebeh teploty podľa modelov"></svg><p class="cap">Zrážky v mm za hodinu, dole šanca v %</p><svg class="pr" role="img" aria-label="Zrážky po hodinách"></svg><div class="dz"></div></div><div class="tip"></div></div>`;
 }
 const HEAD='<th>Teplota<small>min, max</small></th><th>Pocitovo<small>min, max</small></th><th>Zrážky<small>mm</small></th><th>Šanca<small>%</small></th><th>Vietor<small>km/h</small></th>';
@@ -544,7 +544,7 @@ async function learnStation(s){
   const h=(await get(`https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}${ok(s.el)?'&elevation='+s.el:''}&hourly=${v}&models=${Object.values(M)}&past_days=30&forecast_days=2&timeformat=unixtime`)).hourly;
   const F=x=>{const o={};for(const m of MS){const c=h[x+'_'+M[m]];if(c?.some(ok))o[m]=c}return o},y=h.time.map(x=>obs.T[(x-obs.t0)/3600]??null),te=Date.now()/1000;
   const i0=h.time.findIndex(x=>x>te-4*3600),F0=F('temperature_2m');for(const m in F0)F0[m]=F0[m].slice(i0,i0+14);
-  const c={got:Date.now(),A:K.learn(h.time,y,F('temperature_2m_previous_day1'),te),B:K.learn(h.time,y,F('temperature_2m_previous_day3'),te),t:h.time.slice(i0,i0+14),F:F0};
+  const Q=K.learn(h.time,y,F('temperature_2m'),te),c={got:Date.now(),A:K.proxy(K.learn(h.time,y,F('temperature_2m_previous_day1'),te),Q,'wn3'),B:K.proxy(K.learn(h.time,y,F('temperature_2m_previous_day3'),te),Q,'wn3'),t:h.time.slice(i0,i0+14),F:F0};
   save(k,c);return c;
 }
 

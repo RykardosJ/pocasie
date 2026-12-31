@@ -32,6 +32,12 @@ function learn(t,obs,F,te,{win=30,tau=7,blk=2,shr=3}={}){
   }
   return out;
 }
+/* model bez starších predpovedí: chyba z najkratších predpovedí, zväčšená tak, ako rastie s časom ostatným modelom, najviac však rovnaká dôvera ako v najlepší overený model */
+function proxy(A,Q,m){
+  if(A[m]||!Q[m])return A;
+  const r=Object.keys(A).filter(x=>Q[x]).map(x=>A[x].e/Q[x].e).sort((a,b)=>a-b);if(!r.length)return A;
+  return{...A,[m]:{...Q[m],e:Math.max(Math.min(...Object.values(A).map(x=>x.e)),Q[m].e*Math.max(1,r[r.length>>1]))}};
+}
 /* spojí výsledky z viacerých staníc: [{eq, L}] */
 function merge(list){
   const o={};let far=1;
@@ -58,11 +64,11 @@ function nudge(t,val,res,at,eq){
   const g=Math.exp(-eq/8),a=(.4+.3*g)*Math.exp(-Math.max(0,eq-15)/20),tau=3+3*g;
   return val.map((v,i)=>{const L=(t[i]-at)/HR;return ok(v)&&L>=0&&L<24?v+a*Math.exp(-L/tau)*res:v});
 }
-const K={ok,near,learn,merge,blend,nudge};
+const K={ok,near,learn,proxy,merge,blend,nudge};
 const H=36e5,mean=a=>{a=a.filter(ok);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
 const deg=v=>ok(v)?String(Math.round(v)||0).replace('-','−')+'°':'–',num=(v,d=1)=>ok(v)?v.toFixed(d).replace('.',','):'–';
-const M={ald:'chmi_aladin_central_europe_2km',d2:'dwd_icon_d2',eu:'dwd_icon_eu',ifs:'ecmwf_ifs',ai:'ecmwf_aifs025_single'}, MS=Object.keys(M);
-const NM={ald:'ALADIN',d2:'ICON-D2',eu:'ICON-EU',ifs:'ECMWF IFS',ai:'ECMWF AIFS'};
+const M={ald:'chmi_aladin_central_europe_2km',d2:'dwd_icon_d2',eu:'dwd_icon_eu',ifs:'ecmwf_ifs',ai:'ecmwf_aifs025_single',wn3:'google_weathernext3_ensemble_mean'}, MS=Object.keys(M);
+const NM={ald:'ALADIN',d2:'ICON-D2',eu:'ICON-EU',ifs:'ECMWF IFS',ai:'ECMWF AIFS',wn3:'Google WeatherNext 3'};
 const VARS='temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,is_day';
 function build(raw,cal,obs){
   const tz=raw.timezone||'Europe/Bratislava', h=raw.hourly, ts=h.time, t=ts.map(x=>x*1000);
@@ -167,7 +173,7 @@ async function learnStation(s){
   const h=(await get(`https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}${ok(s.el)?'&elevation='+s.el:''}&hourly=${v}&models=${Object.values(M)}&past_days=30&forecast_days=2&timeformat=unixtime`)).hourly;
   const F=x=>{const o={};for(const m of MS){const c=h[x+'_'+M[m]];if(c?.some(ok))o[m]=c}return o},y=h.time.map(x=>obs.T[(x-obs.t0)/3600]??null),te=Date.now()/1000;
   const i0=h.time.findIndex(x=>x>te-4*3600),F0=F('temperature_2m');for(const m in F0)F0[m]=F0[m].slice(i0,i0+14);
-  const c={got:Date.now(),A:K.learn(h.time,y,F('temperature_2m_previous_day1'),te),B:K.learn(h.time,y,F('temperature_2m_previous_day3'),te),t:h.time.slice(i0,i0+14),F:F0};
+  const Q=K.learn(h.time,y,F('temperature_2m'),te),c={got:Date.now(),A:K.proxy(K.learn(h.time,y,F('temperature_2m_previous_day1'),te),Q,'wn3'),B:K.proxy(K.learn(h.time,y,F('temperature_2m_previous_day3'),te),Q,'wn3'),t:h.time.slice(i0,i0+14),F:F0};
   save(k,c);return c;
 }
 

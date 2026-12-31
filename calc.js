@@ -24,6 +24,12 @@ function learn(t,obs,F,te,{win=30,tau=7,blk=2,shr=3}={}){
   }
   return out;
 }
+/* model bez starších predpovedí: chyba z najkratších predpovedí, zväčšená tak, ako rastie s časom ostatným modelom, najviac však rovnaká dôvera ako v najlepší overený model */
+function proxy(A,Q,m){
+  if(A[m]||!Q[m])return A;
+  const r=Object.keys(A).filter(x=>Q[x]).map(x=>A[x].e/Q[x].e).sort((a,b)=>a-b);if(!r.length)return A;
+  return{...A,[m]:{...Q[m],e:Math.max(Math.min(...Object.values(A).map(x=>x.e)),Q[m].e*Math.max(1,r[r.length>>1]))}};
+}
 /* spojí výsledky z viacerých staníc: [{eq, L}] */
 function merge(list){
   const o={};let far=1;
@@ -104,6 +110,6 @@ function chance(z,prob,L=0,seen=null){
   }
   return 1/(1+Math.exp(-x));
 }
-return{ok,dist,near,learn,merge,blend,nudge,dbz,motion,ahead,chance};
+return{ok,dist,near,learn,proxy,merge,blend,nudge,dbz,motion,ahead,chance};
 })();
 if(typeof module!=='undefined')module.exports=K;

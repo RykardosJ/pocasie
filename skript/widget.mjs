@@ -2,7 +2,7 @@
 import fs from 'fs';
 const s=fs.readFileSync('index.html','utf8'),c=fs.readFileSync('calc.js','utf8'),t=fs.readFileSync('skript/widget-sablona.js','utf8');
 const cut=(src,a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw Error('nenašiel som: '+a);return src.slice(i,j).trimEnd()};
-const calc=cut(c,'const K=(()=>{','/* ---- radar ---- */').replace('const K=(()=>{','')+'\nconst K={ok,near,learn,merge,blend,nudge};';
+const calc=cut(c,'const K=(()=>{','/* ---- radar ---- */').replace('const K=(()=>{','')+'\nconst K={ok,near,learn,proxy,merge,blend,nudge};';
 const conf=cut(s,'const M={ald:','let S=load');
 const rung=cut(s,'function rungOf','\n}\n')+'\n}';
 const zdiel=conf+'\n'+cut(s,'function build(raw,cal,obs){','/* ---------- ikony a scéna')+'\n'+rung;
