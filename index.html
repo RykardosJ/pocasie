@@ -56,30 +56,37 @@ section{margin-top:26px}
 .hr b{display:block;font-size:18px;font-weight:700}
 .hr .t{color:var(--dim)}
 .hr .r{color:var(--rain);font-size:13px;min-height:19px}
-.hr svg,.day svg.w{width:34px;height:34px;display:block;margin:4px auto}
+.hr svg{width:34px;height:34px;display:block;margin:4px auto}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:0}
 .facts dt{color:var(--dim);font-size:14px}.facts dd{margin:0;font-weight:700;font-size:17px}
 
-.day{display:grid;grid-template-columns:50px 34px 70px minmax(0,1fr) 26px;align-items:center;gap:8px;width:100%;min-height:54px;text-align:left;border-top:1px solid var(--line)}
-.day b{font-weight:700;line-height:1.1}
-.day small{display:block;color:var(--dim);font-size:13px;font-weight:500}
-.day .r{white-space:nowrap;color:var(--rain);font-size:13px;line-height:1.2}
-.rng{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:6px;align-items:center;font-weight:700}
-.rng i{font-style:normal;color:var(--dim);text-align:right}
-.bar{height:6px;border-radius:3px;background:var(--line);position:relative}
-.bar u{position:absolute;top:0;bottom:0;border-radius:3px;background:#e9b949}
-.agree{display:flex;gap:3px;justify-content:flex-end;align-items:flex-end}
+.days,.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.days th,.cmp th{color:var(--dim);font-weight:500;font-size:13px;line-height:1.2;text-align:right;vertical-align:bottom;padding:0 0 6px 4px}
+.days th small,.cmp th small{white-space:nowrap;display:block;font-size:12px}
+.days td,.cmp td{text-align:right;padding:0 0 0 4px;white-space:nowrap;border-top:1px solid var(--line)}
+.days th:first-child,.cmp th:first-child,.days td:first-child,.cmp td:first-child{text-align:left;padding-left:0}
+.days td i,.cmp td i{font-style:normal;color:var(--dim)}
+.days .r,.cmp .r{color:var(--rain);font-weight:600}
+.day{cursor:pointer}.day>td{height:54px}
+.day button{min-height:54px;font-weight:700;text-align:left;line-height:1.15}
+.day small,.cmp td small{display:block;color:var(--dim);font-size:13px;font-weight:500}
+.day svg.w{width:28px;height:28px;margin:0 0 0 auto}
+.days .dt{padding:0;border:0;white-space:normal;text-align:left}
+@media(max-width:379px){.days td,.days th,.cmp td,.cmp th{padding-left:2px}.days,.cmp{font-size:13px}.days th,.cmp th,.days th small,.cmp th small{font-size:12px}.cmp .key{width:8px;margin-right:4px}.det{padding:14px 8px!important}}
+.pc{display:none}
+.agree{display:inline-flex;gap:3px;justify-content:flex-end;align-items:flex-end}
 .agree i{width:6px;border-radius:2px;background:var(--line)}
 .agree i:nth-child(1){height:7px}.agree i:nth-child(2){height:12px}.agree i:nth-child(3){height:17px}
 .agree i.on{background:var(--frog)}
-.det{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.det{background:var(--card);border-radius:16px;padding:14px 10px;margin-bottom:12px}
 .det p{margin:0 0 10px}
-.det table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
-.det th{font-weight:500;color:var(--dim);text-align:right;padding:4px 0}
-.det th:first-child,.det td:first-child{text-align:left}
-.det td{text-align:right;padding:7px 0;border-top:1px solid var(--line);font-weight:600}
+.cmp td{height:46px}
+.tip table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tip th{font-weight:500;color:var(--dim);text-align:right;padding:4px 0}
+.tip td{text-align:right;padding:7px 0;border-top:1px solid var(--line);font-weight:600}
+.tip th:first-child,.tip td:first-child{text-align:left}
 .key{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
-.det h3{font:700 16px/1.3 Figtree,sans-serif;margin:20px 0 4px}.det .sum td{font-weight:800;border-top:2px solid #50535a}
+.det h3{font:700 16px/1.3 Figtree,sans-serif;margin:20px 0 4px}.det .sum td{font-weight:800!important;border-top:2px solid #50535a}
 .cap{color:var(--dim);font-size:14px;margin:10px 0 4px!important}
 .plot{position:relative;touch-action:pan-y}
 .plot svg{display:block;width:100%;height:150px}.plot svg.pr{height:130px}
@@ -130,8 +137,8 @@ footer{clear:both;padding-top:36px}
 dialog{margin:auto;max-width:520px;border-radius:22px}
 }
 @media(min-width:1080px){
-.day{grid-template-columns:84px 44px 90px minmax(0,1fr) 34px;gap:14px;padding:0 8px;min-height:58px}
-.rng{grid-template-columns:38px minmax(0,1fr) 38px;gap:10px}
+.pc{display:table-cell}.days,.cmp{font-size:16px}.days th,.cmp th{font-size:14px}.days td,.days th,.cmp td,.cmp th{padding-left:10px}
+.day svg.w{width:34px;height:34px}
 }
 </style>
 </head>
@@ -167,8 +174,8 @@ dialog{margin:auto;max-width:520px;border-radius:22px}
   <header><h2 id="hi">Odkiaľ je predpoveď</h2><button class="round" data-close aria-label="Zavrieť">✕</button></header>
   <h3>Päť modelov naraz</h3><p>Appka spája český ALADIN (2 km, na 3 dni), nemecké ICON-D2 (2 km, na 2 dni, len západ Slovenska) a ICON-EU (7 km, na 5 dní) a európske ECMWF IFS (9 km) a AIFS (umelá inteligencia) na 10 dní.</p>
   <h3>Učenie z meraní</h3><p>Pre najbližšie stanice SHMÚ porovná predpovede teploty za posledných 30 dní so skutočným meraním. Kto sa mýlil menej, má väčšiu váhu. Najbližšie hodiny opraví aj podľa toho, čo stanica namerala práve teraz. Mimo Slovenska majú modely rovnakú váhu.</p>
-  <h3>Dážď</h3><p>Percentá sú priemer šancí, ktoré udávajú modely. Rozpätie v mm ukazuje najsuchší a najmokrejší model. Najbližšia hodina spája radar, šance modelov a zrážkomer blízkej stanice. Radar sám v horách a v zime veľa dažďa nevidí. Keď ťukneš, či u teba prší, appka odhad na hodinu a pol prispôsobí a na 6 hodín uprednostní pri zrážkach modely, ktoré to predpovedali správne. Prednosť postupne slabne. Búrky vznikajú rýchlo a vopred sa často nedajú zachytiť.</p>
-  <h3>Zhoda modelov</h3><p>Tri paličky: modely sa takmer zhodujú. Dve: menšie rozdiely. Jedna: predpoveď ber s rezervou, buď sa líšia teploty, alebo jeden model čaká dážď a druhý nie.</p>
+  <h3>Dážď</h3><p>Percentá sú priemer šancí, ktoré udávajú modely. Množstvo v mm je priemer modelov, jednotlivé modely nájdeš v podrobnostiach dňa. Najbližšia hodina spája radar, šance modelov a zrážkomer blízkej stanice. Radar sám v horách a v zime veľa dažďa nevidí. Keď ťukneš, či u teba prší, appka odhad na hodinu a pol prispôsobí a na 6 hodín uprednostní pri zrážkach modely, ktoré to predpovedali správne. Prednosť postupne slabne. Búrky vznikajú rýchlo a vopred sa často nedajú zachytiť.</p>
+  <h3>Zhoda modelov</h3><p>V podrobnostiach dňa sa píše, či sa modely zhodujú. Na počítači to ukazujú aj paličky v tabuľke: tri znamenajú dobrú zhodu, jedna, že predpoveď treba brať s rezervou. Buď sa líšia teploty, alebo jeden model čaká dážď a druhý nie.</p>
   <h3>Rosnička</h3><p>Čím krajších je najbližších 12 hodín, tým vyššie na rebríku sedí.</p>
   <h3>Výstrahy</h3><p>Appka nezobrazuje úradné výstrahy. Pri búrkach a na horách sleduj aj SHMÚ.</p>
   <h3>Súkromie</h3><p>Miesta sa ukladajú len v tomto zariadení. Súradnice miesta sa posielajú službám Open-Meteo a RainViewer, hľadaný text službe Open-Meteo.</p>
@@ -217,6 +224,7 @@ function build(raw,cal,obs){
     return c});
   // pocitová teplota: rozdiel oproti skutočnej z modelu, pripočítaný k predpovedi
   f.feel=t.map((_,i)=>{const d=mean(MS.map(m=>{const a=col('apparent_temperature',m)[i],b=col('temperature_2m',m)[i];return ok(a)&&ok(b)?a-b:null}));return ok(f.temp[i])&&d!==null?f.temp[i]+d:null});
+  const AT=series('apparent_temperature');
   const dd=raw.daily||{}, sun=v=>{const k=Object.keys(dd).find(k=>k.startsWith(v)&&dd[k]?.some(ok));const o={};(k?dd[k]:[]).forEach(x=>{if(x)o[key(x*1000)]=x*1000});return o};
   f.rise=sun('sunrise');f.set=sun('sunset');
   f.days=[...new Set(dk)].map(k=>{
@@ -224,7 +232,7 @@ function build(raw,cal,obs){
     if(I.length<20||I.filter(i=>ok(f.temp[i])).length<20)return null;
     const mm=(a,x)=>{const v=x.map(i=>a[i]).filter(ok);return v.length>=I.length*.9?[Math.min(...v),Math.max(...v)]:null};
     const sum=(a,x)=>{const v=x.map(i=>a[i]).filter(ok);return v.length>=x.length*.9?v.reduce((p,q)=>p+q,0):null};
-    const mod=MS.filter(m=>T[m]).map(m=>({m,r:mm(T[m],I),p:R[m]?sum(R[m],J):null,c:PR[m]?mm(PR[m],J)?.[1]??null:null,w:W[m]?mm(W[m],I)?.[1]??null:null,g:B.w(m,I[12])}));
+    const mod=MS.filter(m=>T[m]).map(m=>({m,r:mm(T[m],I),p:R[m]?sum(R[m],J):null,c:PR[m]?mm(PR[m],J)?.[1]??null:null,w:W[m]?mm(W[m],I)?.[1]??null:null,a:AT[m]?mm(AT[m],I):null,g:B.w(m,I[12])}));
     const use=mod.filter(x=>x.r), [min,max]=mm(f.temp,I)||[null,null];
     let agree=null;
     if(use.length>1){
@@ -234,7 +242,7 @@ function build(raw,cal,obs){
     }
     const p=J.map(i=>f.rain[i]).filter(ok).reduce((a,b)=>a+b,0), pr=J.map(i=>f.prob[i]).filter(ok);
     const all=mod.map(x=>x.p).filter(ok);
-    return {k,I,min,max,rain:p,lo:all.length?Math.min(...all):null,hi:all.length?Math.max(...all):null,prob:pr.length?Math.max(...pr):null,code:summary(f,I.filter(i=>{const x=hour(t[i]);return x>=7&&x<=20}),p),mod,agree,noon:t[I[12]]};
+    return {k,I,min,max,a:mm(f.feel,I),w:mm(f.wind,I)?.[1]??null,gust:mm(f.gust,I)?.[1]??null,rain:p,lo:all.length?Math.min(...all):null,hi:all.length?Math.max(...all):null,prob:pr.length?Math.max(...pr):null,code:summary(f,I.filter(i=>{const x=hour(t[i]);return x>=7&&x<=20}),p),mod,agree,noon:t[I[12]]};
   }).filter(Boolean);
   return f;
 }
@@ -334,12 +342,12 @@ function render(){
   // kód dažďa platí za predošlú hodinu, preto sa berie z ďalšieho kroku
   const shown=j=>f.code[j+1]>=51?f.code[j+1]:f.code[j]>=51?3:f.code[j],dry=S&&mean(S.map(x=>x.p))<.3;
   let hrs='';for(let j=i;j<Math.min(i+25,f.t.length-1);j++)hrs+=`<div class="hr"><div class="t">${j===i?'Teraz':f.hour(f.t[j])+':00'}</div>${wicon(j===i?code:shown(j),f.day[j]??1)}<b>${deg(j===i?ip(f.temp):f.temp[j])}</b><div class="r">${pct(j===i&&S?mean(S.map(x=>x.p))*100:f.prob[j+1])}${f.rain[j+1]>=.1&&!(j===i&&dry)?'<br>'+num(f.rain[j+1])+' mm':''}</div></div>`;
-  const D=f.days.filter(d=>d.k>=f.dk[i]),lo=Math.min(...D.map(d=>d.min)),hi=Math.max(...D.map(d=>d.max)),sp=hi-lo||1;
+  const D=f.days.filter(d=>d.k>=f.dk[i]);
   const dn=(d,j)=>d.k===f.dk[i]?'Dnes':new Intl.DateTimeFormat('sk',{timeZone:f.tz,weekday:'short'}).format(d.noon).replace(/^./,x=>x.toUpperCase());
   const dt=d=>new Intl.DateTimeFormat('sk',{timeZone:f.tz,day:'numeric',month:'numeric'}).format(d.noon);
   $('#out').innerHTML=`<div id="radar"></div><section><h2>Po hodinách</h2><div class="hours" tabindex="0" role="group" aria-label="Najbližších 24 hodín">${hrs}</div></section>
   <section class="nowbox"><h2>Práve teraz</h2><dl class="facts">${[['Pocitovo',deg(ip(f.feel))],['Vietor',num(ip(f.wind),0)+' km/h'],['Nárazy',num(f.gust[near],0)+' km/h'],['Vlhkosť',num(ip(f.hum),0)+' %'],['Východ slnka',time(f.rise[f.dk[i]],f.tz)],['Západ slnka',time(f.set[f.dk[i]],f.tz)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${station(p)}</section>
-  <section><h2>Ďalšie dni</h2><p class="hint">Pri daždi vidíš šancu a rozpätie modelov. Paličky vpravo ukazujú, ako sa modely zhodujú. Ťuknutím na deň ich porovnáš.</p>${D.map((d,j)=>`<button class="day" id="d${d.k}" data-day="${d.k}" aria-expanded="${open===d.k}"><b>${dn(d,j)}<small>${dt(d)}</small></b>${wicon(d.code)}<span class="r">${d.hi>=.5?`${ok(d.prob)?Math.round(d.prob/5)*5+' %<br>':''}${Math.round(d.lo)===Math.round(d.hi)?Math.max(1,Math.round(d.hi)):Math.round(d.lo)+'–'+Math.round(d.hi)} mm`:''}</span><span class="rng"><i>${deg(d.min)}</i><span class="bar"><u style="left:${(d.min-lo)/sp*100}%;right:${(hi-d.max)/sp*100}%"></u></span><span>${deg(d.max)}</span></span>${bars(d.agree)}</button>${open===d.k?detail(f,d):''}`).join('')}</section>`;
+  <section><h2>Ďalšie dni</h2><p class="hint">Ťuknutím na deň porovnáš modely a uvidíš priebeh po hodinách.</p><table class="days"><thead><tr><th>Deň</th><th></th>${HEAD}<th class="pc">Nárazy<small>km/h</small></th><th class="pc">Zhoda<small>modelov</small></th></tr></thead><tbody>${D.map((d,j)=>`<tr class="day" data-day="${d.k}"><td><button id="d${d.k}" aria-expanded="${open===d.k}">${dn(d,j)}<small>${dt(d)}</small></button></td><td>${wicon(d.code)}</td>${cells([d.min,d.max],d.a,d.rain,d.prob,d.w)}<td class="pc">${num(d.gust,0)}</td><td class="pc">${bars(d.agree)}</td></tr>${open===d.k?`<tr><td colspan="9" class="dt">${detail(f,d)}</td></tr>`:''}`).join('')}</tbody></table></section>`;
   if(open)plot(f,D.find(d=>d.k===open));
   if(hx)$('.hours').scrollLeft=hx;
   radarCard();
@@ -352,13 +360,15 @@ function station(p){
 const COL=Object.fromEntries(MS.map(m=>[m,`var(--${m})`])),nm=(f,m)=>NM[m];
 function detail(f,d){
   const a=d.agree?['','Modely sa rozchádzajú, ber to s rezervou.','Modely sa zhodujú približne.','Modely sa dobre zhodujú.'][d.agree]:'Na porovnanie je dostupný len jeden model.';
-  const U=d.mod.filter(x=>x.r),G=U.reduce((s,x)=>s+x.g,0),nameCell=x=>`<td><span class="key" style="background:${COL[x.m]}"></span>${nm(f,x.m)}</td>`;
+  const U=d.mod.filter(x=>x.r),G=U.reduce((s,x)=>s+x.g,0);
   return `<div class="det"><p>${a}</p>
-  <h3>Teplota a vietor</h3><table><thead><tr><th>Model</th><th>Min</th><th>Max</th><th>Vietor</th><th>Váha</th></tr></thead><tbody>${U.map(x=>`<tr>${nameCell(x)}<td>${deg(x.r[0])}</td><td>${deg(x.r[1])}</td><td>${num(x.w,0)} km/h</td><td>${Math.round(x.g/G*100)} %</td></tr>`).join('')}</tbody></table>
-  <h3>Zrážky</h3><table><thead><tr><th>Model</th><th>Množstvo</th><th>Šanca</th></tr></thead><tbody>${U.map(x=>`<tr>${nameCell(x)}<td>${num(x.p)} mm</td><td>${perc(x.c)}</td></tr>`).join('')}<tr class="sum"><td>Rosnička spolu</td><td>${num(d.rain)} mm</td><td>${perc(d.prob)}</td></tr></tbody></table>
-  <p class="hint" style="margin:8px 0 0">Šanca je najvyššia hodinová šanca v daný deň.${U.some(x=>x.m==='ald')?' ALADIN šancu neudáva.':''}</p>
+  <table class="cmp"><thead><tr><th>Model</th>${HEAD}</tr></thead><tbody>${U.map(x=>`<tr><td><span class="key" style="background:${COL[x.m]}"></span>${NM[x.m].replace('ECMWF ','')}<small>váha ${Math.round(x.g/G*100)} %</small></td>${cells(x.r,x.a,x.p,x.c,x.w)}</tr>`).join('')}<tr class="sum"><td>Spolu</td>${cells([d.min,d.max],d.a,d.rain,d.prob,d.w)}</tr></tbody></table>
+  <p class="hint" style="margin:8px 0 0">Vietor a šanca sú najvyššie hodnoty dňa. Váha platí pre teplotu.${U.some(x=>x.m==='ald')?' ALADIN šancu neudáva.':''}</p>
   <h3>Po hodinách</h3><div class="plot"><p class="cap">Teplota podľa modelov</p><svg class="pt" role="img" aria-label="Priebeh teploty podľa modelov"></svg><p class="cap">Zrážky v mm za hodinu, dole šanca v %</p><svg class="pr" role="img" aria-label="Zrážky po hodinách"></svg></div><div class="tip"></div></div>`;
 }
+const HEAD='<th>Teplota<small>min, max</small></th><th>Pocitovo<small>min, max</small></th><th>Zrážky<small>mm</small></th><th>Šanca<small>%</small></th><th>Vietor<small>km/h</small></th>';
+const two=a=>a?`<i>${deg(a[0])}</i> <b>${deg(a[1])}</b>`:'–';
+const cells=(t,a,mm,p,w)=>`<td>${two(t)}</td><td>${two(a)}</td><td class="r">${ok(mm)?mm<.05?'0':num(mm,mm<10?1:0):'–'}</td><td class="r">${ok(p)?Math.round(p):'–'}</td><td>${num(w,0)}</td>`;
 const perc=v=>ok(v)?Math.round(v)+' %':'–';
 function plot(f,d){
   const el=$('.plot');if(!el||!d)return;const a=el.querySelector('.pt'),b=el.querySelector('.pr'),w=a.clientWidth,h=a.clientHeight||150,hb=b.clientHeight||130,L=34,I=d.I,n=I.length,ms=d.mod.filter(x=>I.some(i=>ok(f.T[x.m][i]))).map(x=>x.m);
