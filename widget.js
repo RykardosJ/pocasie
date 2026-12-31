@@ -167,13 +167,13 @@ async function calibrate(p,raw){
   }catch(e){console.error(e);return false}
 }
 async function learnStation(s){
-  const k='rosnicka-st-'+s.id,old=load(k,null);if(old&&Date.now()-old.got<6*H)return old;
+  const k='rosnicka-st-'+s.id,old=load(k,null);if(old&&Date.now()-old.got<6*H&&(old.v===2||navigator.onLine===false))return old;
   const obs=await get(`data/h/${s.id}.json`);
   const v='temperature_2m,temperature_2m_previous_day1,temperature_2m_previous_day3';
   const h=(await get(`https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}${ok(s.el)?'&elevation='+s.el:''}&hourly=${v}&models=${Object.values(M)}&past_days=30&forecast_days=2&timeformat=unixtime`)).hourly;
   const F=x=>{const o={};for(const m of MS){const c=h[x+'_'+M[m]];if(c?.some(ok))o[m]=c}return o},y=h.time.map(x=>obs.T[(x-obs.t0)/3600]??null),te=Date.now()/1000;
   const i0=h.time.findIndex(x=>x>te-4*3600),F0=F('temperature_2m');for(const m in F0)F0[m]=F0[m].slice(i0,i0+14);
-  const Q=K.learn(h.time,y,F('temperature_2m'),te),c={got:Date.now(),A:K.proxy(K.learn(h.time,y,F('temperature_2m_previous_day1'),te),Q,'wn3'),B:K.proxy(K.learn(h.time,y,F('temperature_2m_previous_day3'),te),Q,'wn3'),t:h.time.slice(i0,i0+14),F:F0};
+  const Q=K.learn(h.time,y,F('temperature_2m'),te),c={v:2,got:Date.now(),A:K.proxy(K.learn(h.time,y,F('temperature_2m_previous_day1'),te),Q,'wn3'),B:K.proxy(K.learn(h.time,y,F('temperature_2m_previous_day3'),te),Q,'wn3'),t:h.time.slice(i0,i0+14),F:F0};
   save(k,c);return c;
 }
 
