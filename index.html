@@ -60,10 +60,10 @@ section{margin-top:26px}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:0}
 .facts dt{color:var(--dim);font-size:14px}.facts dd{margin:0;font-weight:700;font-size:17px}
 
-.day{display:grid;grid-template-columns:62px 36px 54px minmax(0,1fr) 30px;align-items:center;gap:8px;width:100%;min-height:54px;text-align:left;border-top:1px solid var(--line)}
+.day{display:grid;grid-template-columns:50px 34px 70px minmax(0,1fr) 26px;align-items:center;gap:8px;width:100%;min-height:54px;text-align:left;border-top:1px solid var(--line)}
 .day b{font-weight:700;line-height:1.1}
 .day small{display:block;color:var(--dim);font-size:13px;font-weight:500}
-.day .r{color:var(--rain);font-size:13px;line-height:1.2}
+.day .r{white-space:nowrap;color:var(--rain);font-size:13px;line-height:1.2}
 .rng{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:6px;align-items:center;font-weight:700}
 .rng i{font-style:normal;color:var(--dim);text-align:right}
 .bar{height:6px;border-radius:3px;background:var(--line);position:relative}
@@ -79,14 +79,15 @@ section{margin-top:26px}
 .det th:first-child,.det td:first-child{text-align:left}
 .det td{text-align:right;padding:7px 0;border-top:1px solid var(--line);font-weight:600}
 .key{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
-.plot{position:relative;margin-top:14px;touch-action:pan-y}
-.plot svg{display:block;width:100%;height:150px}
+.det h3{font:700 16px/1.3 Figtree,sans-serif;margin:20px 0 4px}.det .sum td{font-weight:800;border-top:2px solid #50535a}
+.cap{color:var(--dim);font-size:14px;margin:10px 0 4px!important}
+.plot{position:relative;touch-action:pan-y}
+.plot svg{display:block;width:100%;height:150px}.plot svg.pr{height:130px}
 .plot text{fill:var(--dim);font-size:13px}
-.tip{min-height:42px;font-size:14px;color:var(--dim);margin-top:6px}
-.tip b{color:var(--ink)}
-.tip span{white-space:nowrap;margin-right:12px}
+.tip{margin-top:10px}
 .rb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:13px;color:var(--dim);text-align:center}
 .rb span{display:flex;align-items:flex-end;height:54px;background:var(--card);border-radius:6px;overflow:hidden;margin-bottom:4px}
+.rb b{display:block;color:var(--ink);white-space:nowrap}
 .rb i{width:100%;background:var(--rain)}
 .vid{display:flex;align-items:center;gap:10px;margin-top:12px}.vid span{flex:1}.vid button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);font-weight:600}.vid button[aria-pressed=true]{background:var(--rain);color:#10202e}
 .hint{color:var(--dim);font-size:14px;margin:0 0 10px}
@@ -124,7 +125,7 @@ dialog::backdrop{background:#000a}
 #out>section:not(.nowbox){margin-top:22px}
 #out>.main{width:300px;margin-top:22px}
 .hours{margin:0;padding-left:0}
-.det{padding:20px}.plot svg{height:200px}
+.det{padding:20px}.plot svg{height:200px}.plot svg.pr{height:150px}
 footer{clear:both;padding-top:36px}
 dialog{margin:auto;max-width:520px;border-radius:22px}
 }
@@ -209,7 +210,7 @@ function build(raw,cal,obs){
   const pick=v=>t.map((_,i)=>{const order=['d2','eu','ifs','ald'];if(mix&&t[i]<obs.at+6*H)order.sort((a,b)=>trust(b,i)-trust(a,i));for(const m of order)if(ok(col(v,m)[i]))return col(v,m)[i];return null});
   const B=K.blend(ts,T,cal?.A,cal?.B,now);let temp=B.val;
   if(cal?.res&&now-cal.res.at<9000)temp=K.nudge(ts,temp,cal.res.v,cal.res.at,cal.res.eq);
-  const f={tz,t,dk,hour,T,R,temp,w:B.w,rain:wavg(R),hit,wind:avg(W),gust:avg(series('wind_gusts_10m')),prob:wavg(PR),prob0:avg(PR),day:pick('is_day'),hum:pick('relative_humidity_2m')};
+  const f={tz,t,dk,hour,T,R,PR,temp,w:B.w,rain:wavg(R),hit,wind:avg(W),gust:avg(series('wind_gusts_10m')),prob:wavg(PR),prob0:avg(PR),day:pick('is_day'),hum:pick('relative_humidity_2m')};
   f.code=pick('weather_code').map((c,i)=>{const p=f.prob[i],r=f.rain[i];
     if(c>=51&&c<95&&ok(p)&&p<25&&r<.1)return 3;
     if(c<51&&p>=60&&r>=.2)return f.temp[i]<.8?71:61;
@@ -223,7 +224,7 @@ function build(raw,cal,obs){
     if(I.length<20||I.filter(i=>ok(f.temp[i])).length<20)return null;
     const mm=(a,x)=>{const v=x.map(i=>a[i]).filter(ok);return v.length>=I.length*.9?[Math.min(...v),Math.max(...v)]:null};
     const sum=(a,x)=>{const v=x.map(i=>a[i]).filter(ok);return v.length>=x.length*.9?v.reduce((p,q)=>p+q,0):null};
-    const mod=MS.filter(m=>T[m]).map(m=>({m,r:mm(T[m],I),p:R[m]?sum(R[m],J):null,w:W[m]?mm(W[m],I)?.[1]??null:null,g:B.w(m,I[12])}));
+    const mod=MS.filter(m=>T[m]).map(m=>({m,r:mm(T[m],I),p:R[m]?sum(R[m],J):null,c:PR[m]?mm(PR[m],J)?.[1]??null:null,w:W[m]?mm(W[m],I)?.[1]??null:null,g:B.w(m,I[12])}));
     const use=mod.filter(x=>x.r), [min,max]=mm(f.temp,I)||[null,null];
     let agree=null;
     if(use.length>1){
@@ -351,20 +352,31 @@ function station(p){
 const COL=Object.fromEntries(MS.map(m=>[m,`var(--${m})`])),nm=(f,m)=>NM[m];
 function detail(f,d){
   const a=d.agree?['','Modely sa rozchádzajú, ber to s rezervou.','Modely sa zhodujú približne.','Modely sa dobre zhodujú.'][d.agree]:'Na porovnanie je dostupný len jeden model.';
-  const G=d.mod.filter(x=>x.r).reduce((s,x)=>s+x.g,0);
-  return `<div class="det"><p>${a}</p><table><thead><tr><th>Model</th><th>Min</th><th>Max</th><th>Zrážky</th><th>Vietor</th><th>Váha</th></tr></thead><tbody>${d.mod.filter(x=>x.r).map(x=>`<tr><td><span class="key" style="background:${COL[x.m]}"></span>${nm(f,x.m)}</td><td>${deg(x.r[0])}</td><td>${deg(x.r[1])}</td><td>${num(x.p)}</td><td>${num(x.w,0)}</td><td>${Math.round(x.g/G*100)} %</td></tr>`).join('')}</tbody></table><p class="hint" style="margin:6px 0 0">Zrážky v mm, vietor v km/h. Váha platí pre teplotu.</p><div class="plot"><svg role="img" aria-label="Priebeh teploty podľa modelov"></svg></div><div class="tip"></div></div>`;
+  const U=d.mod.filter(x=>x.r),G=U.reduce((s,x)=>s+x.g,0),nameCell=x=>`<td><span class="key" style="background:${COL[x.m]}"></span>${nm(f,x.m)}</td>`;
+  return `<div class="det"><p>${a}</p>
+  <h3>Teplota a vietor</h3><table><thead><tr><th>Model</th><th>Min</th><th>Max</th><th>Vietor</th><th>Váha</th></tr></thead><tbody>${U.map(x=>`<tr>${nameCell(x)}<td>${deg(x.r[0])}</td><td>${deg(x.r[1])}</td><td>${num(x.w,0)} km/h</td><td>${Math.round(x.g/G*100)} %</td></tr>`).join('')}</tbody></table>
+  <h3>Zrážky</h3><table><thead><tr><th>Model</th><th>Množstvo</th><th>Šanca</th></tr></thead><tbody>${U.map(x=>`<tr>${nameCell(x)}<td>${num(x.p)} mm</td><td>${perc(x.c)}</td></tr>`).join('')}<tr class="sum"><td>Rosnička spolu</td><td>${num(d.rain)} mm</td><td>${perc(d.prob)}</td></tr></tbody></table>
+  <p class="hint" style="margin:8px 0 0">Šanca je najvyššia hodinová šanca v daný deň.${U.some(x=>x.m==='ald')?' ALADIN šancu neudáva.':''}</p>
+  <h3>Po hodinách</h3><div class="plot"><p class="cap">Teplota podľa modelov</p><svg class="pt" role="img" aria-label="Priebeh teploty podľa modelov"></svg><p class="cap">Zrážky v mm za hodinu, dole šanca v %</p><svg class="pr" role="img" aria-label="Zrážky po hodinách"></svg></div><div class="tip"></div></div>`;
 }
+const perc=v=>ok(v)?Math.round(v)+' %':'–';
 function plot(f,d){
-  const el=$('.plot');if(!el||!d)return;const svg=el.firstChild,w=svg.clientWidth,h=svg.clientHeight||150,L=34,Rr=8,I=d.I,ms=d.mod.filter(x=>I.some(i=>ok(f.T[x.m][i]))).map(x=>x.m);
-  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
-  const v=ms.flatMap(m=>I.map(i=>f.T[m][i])).filter(ok);let lo=Math.floor(Math.min(...v)),hi=Math.ceil(Math.max(...v));if(hi-lo<4){hi=lo+4}
-  const X=j=>L+j/(I.length-1)*(w-L-Rr),Y=t=>12+(hi-t)/(hi-lo)*(h-40);
+  const el=$('.plot');if(!el||!d)return;const a=el.querySelector('.pt'),b=el.querySelector('.pr'),w=a.clientWidth,h=a.clientHeight||150,hb=b.clientHeight||130,L=34,I=d.I,n=I.length,ms=d.mod.filter(x=>I.some(i=>ok(f.T[x.m][i]))).map(x=>x.m);
+  a.setAttribute('viewBox',`0 0 ${w} ${h}`);b.setAttribute('viewBox',`0 0 ${w} ${hb}`);
+  const v=ms.flatMap(m=>I.map(i=>f.T[m][i])).filter(ok);let lo=Math.floor(Math.min(...v)),hi=Math.ceil(Math.max(...v));if(hi-lo<4)hi=lo+4;
+  const sw=(w-L)/n,X=j=>L+j*sw,Y=t=>12+(hi-t)/(hi-lo)*(h-24),hrs=y=>[0,6,12,18].map(j=>`<text x="${X(j)}" y="${y}" text-anchor="${j?'middle':'start'}">${f.hour(f.t[I[j]])}:00</text>`).join('');
   const path=m=>{let s='',pen=0;I.forEach((i,j)=>{const y=f.T[m][i];if(!ok(y)){pen=0;return}s+=(pen?'L':'M')+X(j).toFixed(1)+' '+Y(y).toFixed(1);pen=1});return s};
-  svg.innerHTML=[hi,(hi+lo)/2,lo].map(t=>`<path d="M${L} ${Y(t)}H${w-Rr}" stroke="var(--line)"/>${Number.isInteger(t)?`<text x="0" y="${Y(t)+4}">${deg(t)}</text>`:''}`).join('')+[0,6,12,18].map(j=>`<text x="${X(j)}" y="${h-4}" text-anchor="${j?'middle':'start'}">${f.hour(f.t[I[j]])}:00</text>`).join('')+ms.map(m=>`<path d="${path(m)}" fill="none" stroke="${COL[m]}" stroke-width="2" stroke-linejoin="round"/>`).join('')+'<g class="x"></g>';
-  const show=j=>{const i=I[j];svg.querySelector('.x').innerHTML=`<path d="M${X(j)} 8V${h-24}" stroke="#a9acb2"/>`+ms.filter(m=>ok(f.T[m][i])).map(m=>`<circle cx="${X(j)}" cy="${Y(f.T[m][i])}" r="4.500" fill="${COL[m]}" stroke="var(--card)" stroke-width="2"/>`).join('');
-    $('.tip').innerHTML=`<b>${f.hour(f.t[i])}:00</b> `+ms.filter(m=>ok(f.T[m][i])).map(m=>`<span><i class="key" style="background:${COL[m]}"></i>${nm(f,m)} <b>${num(f.T[m][i])}°</b></span>`).join(' ')};
-  const mv=e=>{const r=svg.getBoundingClientRect();show(Math.max(0,Math.min(I.length-1,Math.round((e.clientX-r.left-L)/(w-L-Rr)*(I.length-1)))))};
-  el.onpointerdown=mv;el.onpointermove=mv;show(Math.min(14,I.length-1));
+  a.innerHTML=[hi,(hi+lo)/2,lo].map(t=>`<path d="M${L} ${Y(t)}H${w}" stroke="var(--line)"/>${Number.isInteger(t)?`<text x="0" y="${Y(t)+4}">${deg(t)}</text>`:''}`).join('')+ms.map(m=>`<path d="${path(m)}" fill="none" stroke="${COL[m]}" stroke-width="2" stroke-linejoin="round"/>`).join('')+'<g class="x"></g>';
+  // zrážky: hodnota kroku i+1 je súčet za hodinu, ktorá sa začína krokom i
+  const rn=I.map(i=>f.rain[i+1]),top=Math.max(1,Math.ceil(Math.max(0,...rn.filter(ok)))),base=hb-42,R=v=>base-v/top*(base-12);
+  b.innerHTML='<rect class="x" y="4" height="0" fill="#fff" opacity=".12"/>'+[top,0].map(t=>`<path d="M${L} ${R(t)}H${w}" stroke="var(--line)"/><text x="0" y="${R(t)+4}">${t}</text>`).join('')+rn.map((v,j)=>v>=.05?`<path d="M${(X(j)+1).toFixed(1)} ${base}V${(R(v)+Math.min(2,(base-R(v))/2)).toFixed(1)}q0-2 2-2h${Math.max(1,sw-6).toFixed(1)}q2 0 2 2V${base}z" fill="var(--rain)"/>`:'').join('')+[1,4,7,10,13,16,19,22].map(j=>j<n&&ok(f.prob[I[j]+1])?`<text x="${X(j)+sw/2}" y="${hb-23}" text-anchor="middle" style="fill:var(--rain)">${Math.round(f.prob[I[j]+1])}</text>`:'').join('')+`<text x="0" y="${hb-23}">%</text>`+hrs(hb-4);
+  const show=j=>{const i=I[j];a.querySelector('.x').innerHTML=`<path d="M${X(j)} 4V${h-4}" stroke="#a9acb2"/>`+ms.filter(m=>ok(f.T[m][i])).map(m=>`<circle cx="${X(j)}" cy="${Y(f.T[m][i])}" r="4.5" fill="${COL[m]}" stroke="var(--card)" stroke-width="2"/>`).join('');
+    const x=b.querySelector('.x');x.setAttribute('x',X(j));x.setAttribute('width',sw);x.setAttribute('height',base-4);
+    const row=(k,t,r,c,cl='')=>`<tr${cl}><td>${k}</td><td>${num(t)}°</td><td>${num(r)} mm</td><td>${perc(c)}</td></tr>`;
+    $('.tip').innerHTML=`<table><thead><tr><th>${f.hour(f.t[i])}:00</th><th>Teplota</th><th>Zrážky</th><th>Šanca</th></tr></thead><tbody>${ms.map(m=>row(`<span class="key" style="background:${COL[m]}"></span>${nm(f,m)}`,f.T[m][i],f.R[m]?.[i+1],f.PR[m]?.[i+1])).join('')}${row('Rosnička spolu',f.temp[i],f.rain[i+1],f.prob[i+1],' class="sum"')}</tbody></table>`};
+  const mv=e=>{const r=a.getBoundingClientRect();show(Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left-L)/sw))))};
+  el.onpointerdown=mv;el.onpointermove=mv;
+  const wetJ=rn.reduce((q,v,j)=>v>(rn[q]??0)?j:q,14);show(Math.min(wetJ,n-1));
 }
 
 /* ---------- sťahovanie ---------- */
@@ -450,6 +462,13 @@ function hitText(p){
   if(!h.y.length)return`${src} sa o ${time(o.at,P.tz)} pomýlili všetky modely, preto žiadny neuprednostňujem.`;
   return`${src} o ${time(o.at,P.tz)} ${h.y.length>1?'sedia':'sedí'} ${l(h.y)}. Pri zrážkach ${h.y.length>1?'im':'mu'} na 6 hodín verím viac než ${h.n.length>1?'modelom':'modelu'} ${l(h.n)}.`;
 }
+/* koľko spadne za najbližšiu hodinu: modely, pomerná časť dvoch hodinových krokov */
+function amount(){
+  const f=P,now=Date.now(),i=f.t.findIndex(x=>x>now),w=(f.t[i]-now)/H,at=a=>ok(a?.[i])&&ok(a[i+1])?a[i]*w+a[i+1]*(1-w):null;
+  const all=Object.values(f.R).map(at).filter(ok),v=at(f.rain);if(i<1||!ok(v)||!all.length)return'';
+  const lo=Math.min(...all),hi=Math.max(...all);
+  return `<p style="margin:12px 0 0">Množstvo do ${time(now+H,f.tz)}: ${hi<.05?'<b>0 mm</b> podľa všetkých modelov':`asi <b>${num(v)} mm</b>, modely udávajú ${num(lo)} až ${num(hi)} mm`}.</p>`;
+}
 function soon(f){
   const r=rad,p=place(),now=Date.now();if(!r||!p||r.id!==p.id||!f||now-r.at>40*6e4)return null;
   const seen=seenNow(p);
@@ -465,8 +484,8 @@ function radarCard(){
   else if(mx.p<.15)s=`Do ${T(60)} zrážky nečakám.`;
   else{const e=S.find(x=>x.p>=Math.min(.5,mx.p));s=mx.p>=.5?`Okolo ${T(e.m)} začne asi ${co}.`:`Do ${T(60)} môže ${co}, šanca je asi ${Math.round(mx.p*20)*5} %.`}
   const b=(w,t)=>`<button data-vidim="${w}" aria-pressed="${!!seen?.sure&&seen.wet===!!w}">${t}</button>`;
-  el.innerHTML=`<section><h2>Najbližšia hodina</h2><p style="margin:0 0 10px">${s}</p><div class="rb" role="img" aria-label="Šanca na zrážky po desiatich minútach: ${S.map(x=>Math.round(x.p*100)+' %').join(', ')}">${S.map(x=>`<div><span><i style="height:${Math.round(x.p*100)}%"></i></span>${T(x.m)}</div>`).join('')}</div>
-  <div class="vid"><span>Čo vidíš z okna?</span>${b(1,'Prší')}${b(0,'Neprší')}</div>${hitText(p)?`<p style="margin:10px 0 0">${hitText(p)}</p>`:''}
+  el.innerHTML=`<section><h2>Najbližšia hodina</h2><p style="margin:0 0 10px">${s}</p><div class="rb" role="img" aria-label="Šanca na zrážky po desiatich minútach: ${S.map(x=>Math.round(x.p*100)+' %').join(', ')}">${S.map(x=>`<div><span><i style="height:${Math.round(x.p*100)}%"></i></span><b>${Math.round(x.p*100)} %</b>${T(x.m)}</div>`).join('')}</div>
+  ${amount()}<div class="vid"><span>Čo vidíš z okna?</span>${b(1,'Prší')}${b(0,'Neprší')}</div>${hitText(p)?`<p style="margin:10px 0 0">${hitText(p)}</p>`:''}
   <p class="hint" style="margin:8px 0 0">Výška stĺpca je šanca na zrážky. Spája radar z ${time(rad.at,P.tz)}, modely${seen?.sure?` a to, čo si videl o ${time(seen.at,P.tz)}`:seen?` a zrážkomer ${esc(seen.n)} z ${time(seen.at,P.tz)}`:''}.</p></section>`;
 }
 
