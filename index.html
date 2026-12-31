@@ -17,7 +17,7 @@
 @font-face{font-family:Baloo;src:url(baloo-latin.woff2);font-weight:400 800;unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2212}
 @font-face{font-family:Figtree;src:url(figtree-latin-ext.woff2);font-weight:300 900;unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20C0}
 @font-face{font-family:Figtree;src:url(figtree-latin.woff2);font-weight:300 900;unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2212}
-:root{color-scheme:dark;--bg:#131416;--card:#1d1e21;--line:#303237;--ink:#f4f4f2;--dim:#a9acb2;--frog:#8fd14a;--rain:#7fbdf2;--eu:#3987e5;--ifs:#d95926;--ai:#199e70;--ald:#c98500;--d2:#d55181}
+:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#131416;--card:#1d1e21;--line:#303237;--ink:#f4f4f2;--dim:#a9acb2;--frog:#8fd14a;--rain:#7fbdf2;--eu:#3987e5;--ifs:#d95926;--ai:#199e70;--ald:#c98500;--d2:#d55181}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -27,9 +27,9 @@ h2{font:700 21px/1.2 Baloo,sans-serif;margin:0 0 10px}
 [hidden]{display:none!important}
 .wrap{max-width:620px;margin:auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 
-#hero{position:relative;overflow:hidden;height:calc(430px + env(safe-area-inset-top));background:linear-gradient(var(--s1),var(--s2))}
+#hero{position:relative;overflow:hidden;height:calc(430px + var(--st));background:linear-gradient(var(--s1),var(--s2))}
 #scene{position:absolute;inset:0;width:100%;height:100%}
-.top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:calc(env(safe-area-inset-top) + 8px)}
+.top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:calc(var(--st) + 8px)}
 #place{display:flex;align-items:center;gap:6px;min-height:44px;font:700 22px/1.1 Baloo,sans-serif;text-align:left}
 #place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #place svg{flex:none}
@@ -45,9 +45,9 @@ h2{font:700 21px/1.2 Baloo,sans-serif;margin:0 0 10px}
 @keyframes fall{to{transform:translate(var(--dx),120px)}}
 @media(prefers-reduced-motion:reduce){.fall{animation:none}}
 
-@media(min-width:500px){.wrap,#hero{max-width:460px}#hero{height:507px;margin:auto}}
 
-#status{margin:14px 0 0;color:var(--dim);font-size:14px}
+
+.in{position:absolute;inset:0}.ttl{flex:1}#status{margin:-8px 0 0;font-size:13px;line-height:1.3;opacity:.85}
 #status.bad{color:#ffc27a}
 section{margin-top:26px}
 .hours{display:flex;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
@@ -57,8 +57,35 @@ section{margin-top:26px}
 .hr .t{color:var(--dim)}
 .hr .r{color:var(--rain);font-size:13px;min-height:19px}
 .hr svg{width:34px;height:34px;display:block;margin:4px auto}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:0}
-.facts dt{color:var(--dim);font-size:14px}.facts dd{margin:0;font-weight:700;font-size:17px}
+.facts{display:flex;justify-content:space-between;gap:8px;margin:0}
+.facts dt{color:var(--dim);font-size:13px}.facts dd{margin:0;font-weight:700;font-size:16px;line-height:1.2;white-space:nowrap}.facts small{display:block;color:var(--dim);font-size:13px;font-weight:500}
+.say{margin:0 0 8px;font-size:15px;line-height:1.35}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;background:#1a1b1e;border-top:1px solid var(--line);padding-bottom:var(--sb)}
+nav button{flex:1;max-width:160px;height:54px;display:grid;place-items:center;align-content:center;gap:1px;font-size:12px;font-weight:600;color:var(--dim)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--frog)}
+#app{padding-bottom:calc(55px + var(--sb))}
+body:not([data-v=dnes]) :is(#scene,.now,#frogsay),body:not([data-v=dni]) #vDni,body:not([data-v=dnes]) #vDnes,body:not([data-v=mapa]) #mapa,body[data-v=dnes] footer{display:none}
+body:not([data-v=dnes]) #hero{height:auto;background:none}body:not([data-v=dnes]) .in{position:static}
+section#vDni{margin-top:16px}
+body[data-v=mapa] #app{height:100dvh;min-height:470px;display:flex;flex-direction:column}
+body[data-v=mapa] main{flex:1;width:100%;display:flex;flex-direction:column;min-height:0}
+#mapa{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:10px}
+.seg{display:grid;grid-template-columns:repeat(4,auto);gap:4px;background:var(--card);border-radius:12px;padding:3px;margin-bottom:8px}
+.seg button{min-height:38px;border-radius:9px;font-size:14px;font-weight:600;color:var(--dim)}.seg [aria-pressed=true]{background:#3a3c42;color:var(--ink)}
+body[data-v=mapa] footer{padding:6px 0 8px;font-size:0}body[data-v=mapa] footer a{font-size:12px;margin-right:12px}
+@media(max-width:899px){
+#hero,.wrap{max-width:560px}#hero{width:100%;margin:0 auto}.wrap{width:100%}
+body[data-v=dnes] #app{min-height:100dvh;display:flex;flex-direction:column}
+body[data-v=dnes] #hero{flex:1 0 auto;height:auto;min-height:calc(190px + var(--st));max-height:520px}
+#vDnes section{margin-top:12px}#vDnes h2{font-size:18px;margin-bottom:4px}
+#vDnes .hbox h2,#vDnes .nowbox h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#vDnes .nowbox{border-top:1px solid var(--line);padding:9px 0 10px;margin-top:8px}
+#vDnes .rb span{height:44px;margin:2px 0}
+.now{padding-top:6px}
+}
+@media(max-width:899px) and (max-height:900px){#frogsay{display:none}#temp{font-size:76px}}
+@media(max-width:899px) and (max-height:740px){#temp{font-size:58px}#cond{font-size:18px}#feel{margin-top:0}#vDnes .rb span{height:32px}#vDnes section{margin-top:8px}.hr svg{margin:1px auto;width:30px;height:30px}#vDnes .vid{margin-top:4px}#vDnes .nowbox{padding:5px 0 6px;margin-top:4px}body[data-v=dnes] #hero{min-height:calc(172px + var(--st))}.now{padding-top:2px}.say{font-size:14px;margin-bottom:4px}}
 
 .days,.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
 .days th,.cmp th{color:var(--dim);font-weight:500;font-size:13px;line-height:1.2;text-align:right;vertical-align:bottom;padding:0 0 6px 4px}
@@ -98,8 +125,8 @@ section{margin-top:26px}
 .rb i{position:absolute;left:0;right:0;bottom:0;overflow:hidden;background:var(--rain)}
 .rb em{position:absolute;left:0;right:0;bottom:6px;font-style:normal;font-weight:700;line-height:18px;white-space:nowrap;color:var(--ink)}
 .rb i em{color:#0b1a2a}
-.vid{display:flex;align-items:center;gap:10px;margin-top:12px}.vid span{flex:1}.vid button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);font-weight:600}.vid button[aria-pressed=true]{background:var(--rain);color:#10202e}
-.mp{position:relative}.mp canvas{display:block;width:100%;aspect-ratio:4/3;border-radius:14px}
+.vid{display:flex;align-items:center;gap:10px;margin-top:10px}.vid span{flex:1;line-height:1.25}.vid small{display:block;color:var(--dim);font-size:13px}.vid button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);font-weight:600}.vid button[aria-pressed=true]{background:var(--rain);color:#10202e}
+.mp{position:relative;flex:1;min-height:160px}.mp canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px}
 #mz{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:12px;background:#131416d9;font-size:26px;line-height:1}
 .mc{display:flex;align-items:center;gap:8px;margin-top:6px}.mc .round{flex:none}.mc input{flex:1;min-width:0;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
 .mc input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--rain) var(--now),#44688a var(--now) var(--est),#50535a var(--est))}
@@ -107,9 +134,9 @@ section{margin-top:26px}
 .mc input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink)}
 .mc input::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--ink)}
 #ml{width:92px;flex:none;text-align:right;line-height:1.15;font-variant-numeric:tabular-nums}#ml small{display:block;color:var(--dim);font-weight:500;font-size:13px}
-.mg{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;margin-top:4px}.mg i{width:120px;height:8px;border-radius:4px}
+.mg{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px}#mh{margin:4px 0 0;font-size:13px;line-height:1.35;min-height:53px}.mc :disabled{opacity:.4}.mg i{width:120px;height:8px;border-radius:4px}
 .hint{color:var(--dim);font-size:14px;margin:0 0 10px}
-footer{color:var(--dim);font-size:13px;padding:26px 0 calc(30px + env(safe-area-inset-bottom))}
+footer{color:var(--dim);font-size:13px;padding:26px 0 24px}
 a{color:var(--frog)}
 
 dialog{border:0;padding:0;color:var(--ink);background:var(--card);width:100%;max-width:620px;max-height:88dvh;margin:auto auto 0;border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain}
@@ -132,19 +159,17 @@ dialog::backdrop{background:#000a}
 .day:hover{background:var(--card)}.main:hover{filter:brightness(1.08)}.round:hover,#place:hover{opacity:.8}.row>button:hover{color:var(--frog)}.plot{cursor:crosshair}
 }
 @media(min-width:900px){
-#app{max-width:1160px;margin:auto;padding:28px 32px 0}
-#hero{float:left;width:420px;height:463px;margin:0 0 4px;border-radius:24px}
-#hero .wrap{padding:0 20px}
-#app>.wrap{max-width:none;padding:0;margin:0}
-#status,#out>section,#out>.main{margin-left:464px}
-#status{margin-top:0;min-height:20px}
-#radar,.nowbox{float:left;clear:left;width:420px}
-#out>.nowbox{margin-left:0}
-#out>section:not(.nowbox){margin-top:22px}
-#out>.main{width:300px;margin-top:22px}
+#app{max-width:1160px;margin:auto;padding:84px 32px 0}
+nav{position:absolute;top:22px;bottom:auto;left:0;right:0;margin:auto;width:max-content;border:1px solid var(--line);border-radius:14px;padding:3px}
+nav button{flex:none;max-width:none;height:42px;display:flex;align-items:center;gap:8px;padding:0 18px;font-size:15px;border-radius:11px}nav svg{width:20px;height:20px}nav [aria-current]{background:#2b2d31}
+.wrap{max-width:none;padding:0}
+body[data-v=dnes] #app{display:grid;grid-template-columns:420px minmax(0,1fr);gap:44px;align-items:start}
+body[data-v=dnes] #hero{border-radius:24px;height:min(540px,calc(100dvh - 110px));min-height:440px}
+body[data-v=dnes] .in,#frogsay{padding:0 20px}main{width:100%}#out,#vDnes{overflow:hidden}#mh{min-height:0}
+#vDnes section:first-child,#radar section{margin-top:0}
 .hours{margin:0;padding-left:0}
+body[data-v=mapa] #app{padding-bottom:0;min-height:560px}
 .det{padding:20px}.plot svg{height:200px}.plot svg.pr{height:150px}
-footer{clear:both;padding-top:36px}
 dialog{margin:auto;max-width:520px;border-radius:22px}
 }
 @media(min-width:1080px){
@@ -153,13 +178,13 @@ dialog{margin:auto;max-width:520px;border-radius:22px}
 }
 </style>
 </head>
-<body>
+<body data-v="dnes">
 <div id="app">
 <div id="hero">
   <svg id="scene" viewBox="0 0 390 430" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
-  <div class="wrap" style="height:100%;position:relative">
+  <div class="wrap in">
     <div class="top">
-      <button id="place" aria-haspopup="dialog"><span>Rosnička</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l5 5 5-5"/></svg></button>
+      <div class="ttl"><button id="place" aria-haspopup="dialog"><span>Rosnička</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l5 5 5-5"/></svg></button><p id="status" role="status"></p></div>
       <button id="info" class="round" aria-label="O predpovedi"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="13" r="10.5"/><path d="M13 12v6M13 8v.1"/></svg></button>
     </div>
     <div class="now"><div id="temp"></div><div id="cond"></div><div id="feel"></div></div>
@@ -167,10 +192,14 @@ dialog{margin:auto;max-width:520px;border-radius:22px}
   </div>
 </div>
 <main class="wrap">
-  <p id="status" role="status"></p>
   <div id="out"></div>
   <footer>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD a ECMWF. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>.</footer>
 </main>
+<nav aria-label="Obrazovky">
+  <button data-view="dnes" aria-current="page"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="5"/><path d="M13 2.500v2.500M13 21v2.500M2.500 13H5M21 13h2.500M5.600 5.600l1.800 1.800M18.600 18.600l1.800 1.800M20.400 5.600l-1.800 1.800M7.400 18.600l-1.800 1.800"/></svg>Dnes</button>
+  <button data-view="dni"><svg viewBox="0 0 26 26"><rect x="3.500" y="5" width="19" height="17.500" rx="3"/><path d="M3.500 10.500h19M8.500 2.500V7M17.500 2.500V7"/></svg>Ďalšie dni</button>
+  <button data-view="mapa"><svg viewBox="0 0 26 26"><path d="M9.500 4.500L3 7v15l6.500-2.500 7 2.500L23 19.500v-15L16.500 7zM9.500 4.500v15M16.500 7v15"/></svg>Mapa</button>
+</nav>
 </div>
 
 <dialog id="dPlaces" aria-labelledby="hp"><div class="sheet">
@@ -187,9 +216,11 @@ dialog{margin:auto;max-width:520px;border-radius:22px}
   <h3>Učenie z meraní</h3><p>Pre najbližšie stanice SHMÚ porovná predpovede teploty za posledných 30 dní so skutočným meraním. Kto sa mýlil menej, má väčšiu váhu. Najbližšie hodiny opraví aj podľa toho, čo stanica namerala práve teraz. Mimo Slovenska majú modely rovnakú váhu.</p>
   <h3>Dážď</h3><p>Percentá sú priemer šancí, ktoré udávajú modely. Množstvo v mm je priemer modelov, jednotlivé modely nájdeš v podrobnostiach dňa. Najbližšia hodina spája radar, šance modelov a zrážkomer blízkej stanice. Radar sám v horách a v zime veľa dažďa nevidí. Keď ťukneš, či u teba prší, appka odhad na hodinu a pol prispôsobí a na 6 hodín uprednostní pri zrážkach modely, ktoré to predpovedali správne. Prednosť postupne slabne. Búrky vznikajú rýchlo a vopred sa často nedajú zachytiť.</p>
   <h3>Zhoda modelov</h3><p>V podrobnostiach dňa sa píše, či sa modely zhodujú. Na počítači to ukazujú aj paličky v tabuľke: tri znamenajú dobrú zhodu, jedna, že predpoveď treba brať s rezervou. Buď sa líšia teploty, alebo jeden model čaká dážď a druhý nie.</p>
+  <h3>Mapa</h3><p>Zrážky: hodinu dozadu je meranie radaru, hodinu dopredu odhad podľa pohybu zrážok, potom priemer modelov. Teplota, oblačnosť a riziko búrok sú priemer modelov po 28 km, preto je mapa hladšia než skutočnosť. Riziko búrok počítam z energie v ovzduší (CAPE), zrážok a z toho, či búrku model priamo hlási. Namerané blesky appka nemá.</p>
   <h3>Rosnička</h3><p>Čím krajších je najbližších 12 hodín, tým vyššie na rebríku sedí.</p>
   <h3>Výstrahy</h3><p>Appka nezobrazuje úradné výstrahy. Pri búrkach a na horách sleduj aj SHMÚ.</p>
   <h3>Súkromie</h3><p>Miesta sa ukladajú len v tomto zariadení. Súradnice miesta a siete bodov okolo neho sa posielajú službám Open-Meteo a RainViewer, hľadaný text službe Open-Meteo.</p>
+  <h3>Zdroje</h3><p>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD a ECMWF. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>. Hranice a rieky: Natural Earth.</p>
 </div></dialog>
 
 <script src="calc.js"></script>
@@ -208,7 +239,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const M={ald:'chmi_aladin_central_europe_2km',d2:'dwd_icon_d2',eu:'dwd_icon_eu',ifs:'ecmwf_ifs',ai:'ecmwf_aifs025_single'}, MS=Object.keys(M);
 const NM={ald:'ALADIN',d2:'ICON-D2',eu:'ICON-EU',ifs:'ECMWF IFS',ai:'ECMWF AIFS'};
 const VARS='temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,is_day';
-let S=load('rosnicka',{places:[],cur:null}), P=null, open=null, seq=0, lastTry=0;
+let S=load('rosnicka',{places:[],cur:null}), P=null, open=null, view='dnes', sc=null, seq=0, lastTry=0;
 
 /* ---------- výpočet predpovede ---------- */
 function build(raw,cal,obs){
@@ -287,6 +318,7 @@ function wicon(c,day=1){
 const SKY={day:{sun:['#1767ab','#5aa9d8'],part:['#2a6799','#6d9fc0'],cloud:['#45596b','#74868f'],fog:['#565f66','#858c8e'],rain:['#2c4256','#536d7c'],snow:['#4a5f77','#8396a8'],storm:['#262b40','#4d5068']},
 night:{sun:['#0c1733','#27406b'],part:['#111b34','#2c3f60'],cloud:['#1c2430','#384450'],fog:['#262b30','#4a5054'],rain:['#141e2b','#2c3e4d'],snow:['#1c2739','#43536a'],storm:['#12131f','#2f2f45']}};
 function scene(c,day,rung){
+  sc=[c,day,rung];const he=$('#hero'),vis=Math.min(430,he.clientHeight*390/Math.max(1,he.clientWidth)),dn=430-vis,top=parseFloat(getComputedStyle($('.top')).paddingTop)||8,q=Math.min(1,Math.max(.3,(vis-(top+10)*390/Math.max(1,he.clientWidth)-18)/320)),left=vis<430?46:0;
   const k=kind(c),[a,b]=SKY[day?'day':'night'][k];
   $('#hero').style.setProperty('--s1',a);$('#hero').style.setProperty('--s2',b);
   let s='';
@@ -299,10 +331,12 @@ function scene(c,day,rung){
   if(k==='rain'||k==='storm'){let d='';for(let y=-120;y<430;y+=60)for(let x=-10;x<440;x+=34)d+=`M${x+(y/60%2)*17} ${y}l-5 17`;s+=`<g class="fall" style="--dx:-35px"><path d="${d}" stroke="#bcdcf3" stroke-width="2" stroke-linecap="round" opacity=".45"/></g>`}
   if(k==='snow'){let d='';for(let y=-120;y<430;y+=60)for(let x=0;x<420;x+=44)d+=`<circle cx="${x+(y/60%2)*20}" cy="${y+x%7*4}" r="${2+x%3}"/>`;s+=`<g class="fall snow" style="--dx:0px" fill="#fff" opacity=".75">${d}</g>`}
   if(k==='fog')s+='<g fill="#fff" opacity=".13"><rect x="-20" y="150" width="300" height="26" rx="13"/><rect x="120" y="205" width="320" height="30" rx="15"/><rect x="-40" y="262" width="330" height="26" rx="13"/></g>';
+  s=`<g transform="translate(0 ${dn.toFixed(0)})">${s}</g>`;
   const snow=k==='snow', g=day?['#3f6f64','#2b4c45']:['#1f3a3b','#182b2d'];
   s+=`<path d="M0 330c60-46 120-40 180-8s130 20 210-34v142H0z" fill="${snow?(day?'#c8d5e0':'#596a80'):g[0]}"/><path d="M0 372c90-34 170-20 240-6s110 6 150-12v76H0z" fill="${snow?(day?'#93a4b5':'#3d4b5e'):g[1]}"/><path d="M0 408c120-22 270-18 390-2v24H0z" fill="#131416"/>`;
   // rebrík: 5 priečok, žabka sedí na priečke `rung` (0 dole, 4 hore)
   const Y=r=>382-r*58;
+  s+=`<g transform="translate(${(376*(1-q)-left).toFixed(1)} ${(412*(1-q)).toFixed(1)}) scale(${q.toFixed(3)})">`;
   s+='<g stroke-linecap="round"><path d="M290 412L304 106M362 412L348 106" stroke="#6e4523" stroke-width="11"/><path d="M288 412L302 106M360 412L346 106" stroke="#b97b41" stroke-width="7"/>';
   for(let r=0;r<5;r++){const e=(412-Y(r))/306*14;s+=`<path d="M${289+e} ${Y(r)+3}H${361-e}" stroke="#6e4523" stroke-width="10"/><path d="M${289+e} ${Y(r)}H${361-e}" stroke="#cf9355" stroke-width="7"/>`}
   s+='</g>';
@@ -317,7 +351,7 @@ function scene(c,day,rung){
   <circle cx="-16" cy="-62" r="7.500" fill="#fff8dc"/><circle cx="16" cy="-62" r="7.500" fill="#fff8dc"/>
   <circle cx="-15" cy="-62" r="4" fill="#17200c"/><circle cx="15" cy="-62" r="4" fill="#17200c"/><circle cx="-13.500" cy="-63.500" r="1.400" fill="#fff"/><circle cx="16.500" cy="-63.500" r="1.400" fill="#fff"/>
   <path d="${rung>=2?'M-14-42q14 11 28 0':'M-12-38q12-6 24 0'}" stroke="#2f5a12" stroke-width="2.600" fill="none" stroke-linecap="round"/>
-  <circle cx="-21" cy="-44" r="3.500" fill="#f2a28d" opacity=".7"/><circle cx="21" cy="-44" r="3.500" fill="#f2a28d" opacity=".7"/></g>`;
+  <circle cx="-21" cy="-44" r="3.500" fill="#f2a28d" opacity=".7"/><circle cx="21" cy="-44" r="3.500" fill="#f2a28d" opacity=".7"/></g></g>`;
   $('#scene').innerHTML=s;
 }
 const SAY=['Sedím dole. Počasie sa pokazí alebo je už zlé.','Som nízko. Počítaj s nepríjemným počasím.','Som v strede. Nič zlé, ale slnko veľmi nečakaj.','Som vysoko. Bude celkom pekne.','Som úplne hore. Bude krásne.'];
@@ -348,7 +382,6 @@ function render(){
   if(S){if(wetNow&&!(code>=51))code=f.temp[near]<.8?71:61;else if(S[0].p<.12&&code>=51)code=3}
   const hx=$('.hours')?.scrollLeft||0;
   const today=f.days.find(d=>d.k===f.dk[i]),rung=Math.min(rungOf(f,i),S&&S[0].p>=.5?1:4);
-  scene(code,f.day[near]??1,rung);
   $('#temp').textContent=deg(ip(f.temp));$('#cond').textContent=WORD[code]||'';
   $('#feel').textContent=today?`Dnes ${deg(today.min)} až ${deg(today.max)}`:'';$('#frogsay p').textContent=SAY[rung];
   // kód dažďa platí za predošlú hodinu, preto sa berie z ďalšieho kroku
@@ -357,12 +390,13 @@ function render(){
   const D=f.days.filter(d=>d.k>=f.dk[i]);
   const dn=(d,j)=>d.k===f.dk[i]?'Dnes':new Intl.DateTimeFormat('sk',{timeZone:f.tz,weekday:'short'}).format(d.noon).replace(/^./,x=>x.toUpperCase());
   const dt=d=>new Intl.DateTimeFormat('sk',{timeZone:f.tz,day:'numeric',month:'numeric'}).format(d.noon);
-  $('#out').innerHTML=`<div id="radar"></div><section><h2>Po hodinách</h2><div class="hours" tabindex="0" role="group" aria-label="Najbližších 24 hodín">${hrs}</div></section>
-  <section class="nowbox"><h2>Práve teraz</h2><dl class="facts">${[['Pocitovo',deg(ip(f.feel))],['Vietor',num(ip(f.wind),0)+' km/h'],['Nárazy',num(f.gust[near],0)+' km/h'],['Vlhkosť',num(ip(f.hum),0)+' %'],['Východ slnka',time(f.rise[f.dk[i]],f.tz)],['Západ slnka',time(f.set[f.dk[i]],f.tz)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${station(p)}</section>
-  <section><h2>Ďalšie dni</h2><p class="hint">Ťuknutím na deň porovnáš modely a uvidíš priebeh po hodinách.</p><table class="days"><thead><tr><th>Deň</th><th></th>${HEAD}<th class="pc">Nárazy<small>km/h</small></th><th class="pc">Zhoda<small>modelov</small></th></tr></thead><tbody>${D.map((d,j)=>`<tr class="day" data-day="${d.k}"><td><button id="d${d.k}" aria-expanded="${open===d.k}">${dn(d,j)}<small>${dt(d)}</small></button></td><td>${wicon(d.code)}</td>${cells([d.min,d.max],d.a,d.rain,d.prob,d.w)}<td class="pc">${num(d.gust,0)}</td><td class="pc">${bars(d.agree)}</td></tr>${open===d.k?`<tr><td colspan="9" class="dt">${detail(f,d)}</td></tr>`:''}`).join('')}</tbody></table></section>`;
+  const fact=(a,b,c)=>`<div><dt>${a}</dt><dd>${b}${c?`<small>${c}</small>`:''}</dd></div>`;
+  $('#out').innerHTML=`<div id="vDnes"><div id="radar"></div><section class="hbox"><h2>Po hodinách</h2><div class="hours" tabindex="0" role="group" aria-label="Najbližších 24 hodín">${hrs}</div></section>
+  <section class="nowbox"><h2>Práve teraz</h2><dl class="facts">${fact('Pocitovo',deg(ip(f.feel)))}${fact('Vietor',num(ip(f.wind),0)+' km/h','nárazy '+num(f.gust[near],0))}${fact('Vlhkosť',num(ip(f.hum),0)+' %')}${fact('Slnko',time(f.rise[f.dk[i]],f.tz),'do '+time(f.set[f.dk[i]],f.tz))}</dl></section></div>
+  <section id="vDni"><h2>Ďalšie dni</h2><p class="hint">Ťuknutím na deň porovnáš modely a uvidíš priebeh po hodinách.</p><table class="days"><thead><tr><th>Deň</th><th></th>${HEAD}<th class="pc">Nárazy<small>km/h</small></th><th class="pc">Zhoda<small>modelov</small></th></tr></thead><tbody>${D.map((d,j)=>`<tr class="day" data-day="${d.k}"><td><button id="d${d.k}" aria-expanded="${open===d.k}">${dn(d,j)}<small>${dt(d)}</small></button></td><td>${wicon(d.code)}</td>${cells([d.min,d.max],d.a,d.rain,d.prob,d.w)}<td class="pc">${num(d.gust,0)}</td><td class="pc">${bars(d.agree)}</td></tr>${open===d.k?`<tr><td colspan="9" class="dt">${detail(f,d)}</td></tr>`:''}`).join('')}</tbody></table>${station(p)}${hitText(p)?`<p class="hint">${hitText(p)}</p>`:''}</section>`;
   if(open)plot(f,D.find(d=>d.k===open));
   if(hx)$('.hours').scrollLeft=hx;
-  radarCard();
+  radarCard();scene(code,f.day[near]??1,rung);
 }
 function station(p){
   const c=load('rosnicka-cal-'+p.id,null);if(!c?.st?.length)return'';
@@ -383,7 +417,7 @@ const two=a=>a?`<i>${deg(a[0])}</i> <b>${deg(a[1])}</b>`:'–';
 const cells=(t,a,mm,p,w)=>`<td>${two(t)}</td><td>${two(a)}</td><td class="r">${ok(mm)?mm<.05?'0':num(mm,mm<10?1:0):'–'}</td><td class="r">${ok(p)?Math.round(p):'–'}</td><td>${num(w,0)}</td>`;
 const perc=v=>ok(v)?Math.round(v)+' %':'–';
 function plot(f,d){
-  const el=$('.plot');if(!el||!d)return;const a=el.querySelector('.pt'),b=el.querySelector('.pr'),w=a.clientWidth,h=a.clientHeight||150,hb=b.clientHeight||130,L=34,I=d.I,n=I.length,ms=d.mod.filter(x=>I.some(i=>ok(f.T[x.m][i]))).map(x=>x.m);
+  const el=$('.plot');if(!el||!d)return;const a=el.querySelector('.pt'),b=el.querySelector('.pr'),w=a.clientWidth;if(!w)return;const h=a.clientHeight||150,hb=b.clientHeight||130,L=34,I=d.I,n=I.length,ms=d.mod.filter(x=>I.some(i=>ok(f.T[x.m][i]))).map(x=>x.m);
   a.setAttribute('viewBox',`0 0 ${w} ${h}`);b.setAttribute('viewBox',`0 0 ${w} ${hb}`);
   const v=ms.flatMap(m=>I.map(i=>f.T[m][i])).filter(ok);let lo=Math.floor(Math.min(...v)),hi=Math.ceil(Math.max(...v));if(hi-lo<4)hi=lo+4;
   const sw=(w-L)/n,X=j=>L+j*sw,Y=t=>12+(hi-t)/(hi-lo)*(h-24),hrs=y=>[0,6,12,18].map(j=>`<text x="${X(j)}" y="${y}" text-anchor="${j?'middle':'start'}">${f.hour(f.t[I[j]])}:00</text>`).join('');
@@ -465,7 +499,7 @@ async function radar(p){
     const km=40075*Math.cos(p.lat*Math.PI/180)/(n*64),v=K.motion(F,n,10,km),at=L[L.length-1].time*1000;
     if(place()!==p)return;rad={id:p.id,lat:p.lat,lon:p.lon,got:Date.now(),at,n,km,v,f:F[F.length-1],F,T:L.map(f=>f.time*1000)};mapReset();
   }catch(e){console.error(e);if(rad?.id!==p.id||Date.now()-rad.at>40*6e4)rad=null}
-  render();
+  render();mapDraw();
 }
 /* pozorovanie: čo hlási človek na mieste, inak zrážkomer blízkej stanice */
 function seenNow(p){
@@ -489,7 +523,7 @@ function amount(){
   const f=P,now=Date.now(),i=f.t.findIndex(x=>x>now),w=(f.t[i]-now)/H,at=a=>ok(a?.[i])&&ok(a[i+1])?a[i]*w+a[i+1]*(1-w):null;
   const all=Object.values(f.R).map(at).filter(ok),v=at(f.rain);if(i<1||!ok(v)||!all.length)return'';
   const lo=Math.min(...all),hi=Math.max(...all);
-  return `<p style="margin:12px 0 0">Množstvo do ${time(now+H,f.tz)}: ${hi<.05?'<b>0 mm</b> podľa všetkých modelov':`asi <b>${num(v)} mm</b>, modely udávajú ${num(lo)} až ${num(hi)} mm`}.</p>`;
+  return hi<.05?'Podľa modelov <b>0 mm</b>.':`Spadne asi <b>${num(v)} mm</b>, modely udávajú ${num(lo)} až ${num(hi)} mm.`;
 }
 function soon(f){
   const r=rad,p=place(),now=Date.now();if(!r||!p||r.id!==p.id||!f||now-r.at>40*6e4)return null;
@@ -499,7 +533,7 @@ function soon(f){
     return{m,p:K.chance(z??-15,pr,m,seen)}});
 }
 function radarCard(){
-  const el=$('#radar');if(!el)return;const p=place(),S=soon(P);if(!S){play(0);el.innerHTML='';return}
+  const el=$('#radar');if(!el)return;const p=place(),S=soon(P);if(!S){el.innerHTML=P&&amount()?`<section><h2>Najbližšia hodina</h2><p class="say">${amount()}</p></section>`:'';return}
   const now=Date.now(),T=m=>time(now+m*6e4,P.tz),mx=S.reduce((a,x)=>x.p>a.p?x:a),snow=P.temp[P.t.findIndex(x=>x>now)]<.8,co=snow?'snežiť':'pršať',seen=seenNow(p);
   let s;
   if(S[0].p>=.5){const e=S.find(x=>x.p<.35);s=`${seen?.sure?`U teba ${snow?'sneží':'prší'}.`:`Teraz tu zrejme ${snow?'sneží':'prší'}.`} ${e?`Okolo ${T(e.m)} by to mohlo ustať.`:`Do ${T(60)} to asi neprestane.`}`}
@@ -507,94 +541,141 @@ function radarCard(){
   else{const e=S.find(x=>x.p>=Math.min(.5,mx.p));s=mx.p>=.5?`Okolo ${T(e.m)} začne asi ${co}.`:`Do ${T(60)} môže ${co}, šanca je asi ${Math.round(mx.p*20)*5} %.`}
   const tmp=m=>{const at=now+m*6e4,j=P.t.findIndex(x=>x>at),a=P.temp[j-1],c=P.temp[j];return j>0&&ok(a)&&ok(c)?num(a+(c-a)*(at-P.t[j-1])/(P.t[j]-P.t[j-1]),1).replace('-','−')+'°':'–'};
   const b=(w,t)=>`<button data-vidim="${w}" aria-pressed="${!!seen?.sure&&seen.wet===!!w}">${t}</button>`;
-  if(!el.firstChild)el.innerHTML='<div></div>';
-  el.firstChild.innerHTML=`<section><h2>Najbližšia hodina</h2><p style="margin:0 0 10px">${s}</p><div class="rb" role="img" aria-label="Teplota a šanca na zrážky po desiatich minútach: ${S.map(x=>`${T(x.m)} ${tmp(x.m)}, ${Math.round(x.p*100)} %`).join('; ')}">${S.map(x=>{const q=`<em>${Math.round(x.p*100)} %</em>`;return `<div><b>${tmp(x.m)}</b><span>${q}<i style="height:${Math.round(x.p*100)}%">${q}</i></span>${T(x.m)}</div>`}).join('')}</div>
-  ${amount()}<div class="vid"><span>Čo vidíš z okna?</span>${b(1,'Prší')}${b(0,'Neprší')}</div>${hitText(p)?`<p style="margin:10px 0 0">${hitText(p)}</p>`:''}
-  <p class="hint" style="margin:8px 0 0">Hore je teplota, v stĺpci šanca na zrážky. Tá spája modely, radar z ${time(rad.at,P.tz)}${seen?.sure?` a to, čo si videl o ${time(seen.at,P.tz)}`:seen?` a zrážkomer ${esc(seen.n)} z ${time(seen.at,P.tz)}`:''}.</p></section>`;
-  if(mapEl.parentNode!==el)el.append(mapEl);mapDraw();gridLoad();
+  el.innerHTML=`<section><h2>Najbližšia hodina</h2><p class="say">${s} ${amount()}</p><div class="rb" role="img" aria-label="Teplota a šanca na zrážky po desiatich minútach: ${S.map(x=>`${T(x.m)} ${tmp(x.m)}, ${Math.round(x.p*100)} %`).join('; ')}">${S.map(x=>{const q=`<em>${Math.round(x.p*100)} %</em>`;return `<div><b>${tmp(x.m)}</b><span>${q}<i style="height:${Math.round(x.p*100)}%">${q}</i></span>${T(x.m)}</div>`}).join('')}</div>
+  <div class="vid" role="group" aria-label="Čo vidíš z okna?"><span>Čo vidíš z okna?<small>${seen?.sure?`Beriem do úvahy od ${time(seen.at,P.tz)}`:'Spresní to odhad'}</small></span>${b(1,'Prší')}${b(0,'Neprší')}</div></section>`;
 }
 
-/* ---------- mapa radaru ---------- */
-/* Prvok sa vytvorí raz a pri prekreslení stránky sa len presunie, aby nezmizla poloha posuvníka. */
-const mapEl=document.createElement('section');mapEl.id='mapa';
-mapEl.innerHTML=`<h2>Mapa zrážok</h2><div class="mp"><canvas role="img"></canvas><button id="mz"></button></div>
-<div class="mc"><button id="mplay" class="round"></button><input id="mt" type="range" min="0" step="1" aria-label="Čas na radare"><b id="ml"></b></div>
-<div class="mg" aria-hidden="true"><span>slabé</span><i></i><span>silné</span></div><p class="hint" id="mh" style="margin:8px 0 0"></p>`;
+/* ---------- mapa ---------- */
+const mapEl=document.createElement('section');mapEl.id='mapa';mapEl.setAttribute('aria-label','Mapa');
+const LAY={zrazky:'Zrážky',teplota:'Teplota',oblacnost:'Oblačnosť',burky:'Búrky'};
+mapEl.innerHTML=`<div class="seg" role="group" aria-label="Čo má mapa ukázať">${Object.entries(LAY).map(([k,n])=>`<button data-lay="${k}">${n}</button>`).join('')}</div>
+<div class="mp"><canvas role="img"></canvas><button id="mz"></button></div>
+<div class="mc"><button id="mplay" class="round"></button><input id="mt" type="range" min="0" step="1" aria-label="Čas na mape"><b id="ml"></b></div>
+<div class="mg" aria-hidden="true"><span></span><i></i><span></span></div><p class="hint" id="mh"></p>`;
+$('footer').before(mapEl);
 const mq=x=>mapEl.querySelector(x),cv=mq('canvas');
-let mi=null,near=0,tick=0,layers=[],mid=null; // mi = null znamená najnovší snímok
-/* farba podľa dBZ: [od, r,g,b, nepriehľadnosť] */
+let lay='zrazky',sel=null,near=0,tick=0,layers=[]; // sel = vybraný čas, null znamená teraz
+/* farebné stupnice: [hodnota, r,g,b, nepriehľadnosť], hodnota sa prevedie na 1 až 255 */
+const ramp=(R,at)=>{const o=new Uint8ClampedArray(1024);for(let v=1;v<256;v++){const d=at(v);let i=-1;while(i+1<R.length&&d>=R[i+1][0])i++;if(i<0)continue;const a=R[i],b=R[i+1]||a,w=b===a?0:(d-a[0])/(b[0]-a[0]);for(let k=0;k<3;k++)o[v*4+k]=a[k+1]+(b[k+1]-a[k+1])*w;o[v*4+3]=(a[4]+(b[4]-a[4])*w)*255}return o};
 const RC=[[-5,127,189,242,.22],[5,110,178,240,.42],[15,64,150,232,.75],[25,38,205,190,.85],[33,255,224,70,.92],[41,255,146,40,.95],[49,240,62,48,1]];
-const LUT=(()=>{const o=new Uint8ClampedArray(1024);for(let v=1;v<256;v++){const d=v-20;let i=-1;while(i+1<RC.length&&d>=RC[i+1][0])i++;if(i<0)continue;const a=RC[i],b=RC[i+1]||a,w=b===a?0:(d-a[0])/(b[0]-a[0]);for(let k=0;k<3;k++)o[v*4+k]=a[k+1]+(b[k+1]-a[k+1])*w;o[v*4+3]=(a[4]+(b[4]-a[4])*w)*255}return o})();
-mq('.mg i').style.background=`linear-gradient(90deg,${RC.map(c=>`rgba(${c.slice(1)})`).join(',')})`;
+const TC=[[-30,122,72,190,.85],[-15,82,88,214,.85],[-5,58,132,232,.85],[2,70,190,228,.85],[9,74,190,128,.85],[17,222,214,76,.85],[25,245,154,54,.85],[35,224,60,46,.85]];
+const CC=[[0,205,212,222,0],[15,205,212,222,.05],[100,214,220,229,.8]];
+const SC=[[.15,255,224,70,.3],[.8,255,190,50,.7],[1.6,245,95,45,.9],[3,214,40,130,1]];
+const lim=v=>Math.max(1,Math.min(255,Math.round(v))),grad=R=>`linear-gradient(90deg,${R.map(c=>`rgba(${c.slice(1)}) ${(c[0]-R[0][0])/(R[R.length-1][0]-R[0][0])*100}%`).join(',')})`;
+/* mm za hodinu → dBZ (Marshall–Palmer), aby mali radar a modely rovnaké farby */
+const DEF={
+  zrazky:{g:'p',f:'P',lut:ramp(RC,v=>v-20),ix:v=>v<.05?0:lim(43+16*Math.log10(v)),bar:grad(RC),a:'slabé',b:'silné'},
+  teplota:{g:'t',f:'T',lut:ramp(TC,v=>v/3.4-30),ix:v=>lim((v+30)*3.4),bar:grad(TC),a:'−30°',b:'35°'},
+  oblacnost:{g:'t',f:'C',lut:ramp(CC,v=>v/2.55),ix:v=>lim(v*2.55),bar:grad(CC),a:'jasno',b:'zamračené'},
+  burky:{g:'s',f:'S',lut:ramp(SC,v=>v/80),ix:v=>v<.15?0:lim(v*80),bar:grad(SC),a:'malé riziko',b:'veľké riziko'}};
+/* Predpoveď modelov pre okolie: sieť 13 × 13 bodov po 28 km, priemer modelov, ktoré pokrývajú celú mapu. */
+const GN=13,GD=28,GM=['ald','eu','ifs','ai'],SM=['ald','eu','ifs'];
+const G={},tried={},busy={};
+const gridOf=(k,p)=>G[k]&&G[k].id===p.id&&G[k].lat===p.lat&&G[k].lon===p.lon?G[k]:null;
+async function gridLoad(){
+  const p=place(),k=DEF[lay].g;if(view!=='mapa'||!p||document.hidden)return;
+  if(!gridOf(k,p)){G[k]=load('rosnicka-mapa-'+k,null);if(gridOf(k,p))mapDraw()}
+  const old=gridOf(k,p),key=k+p.id+p.lat;if(old&&Date.now()-old.at<90*6e4||busy[k]===key||Date.now()-(tried[key]||0)<6e4)return;
+  tried[key]=Date.now();busy[k]=key;mapDraw();
+  const dy=GD/111.2,dx=GD/(111.32*Math.cos(p.lat*Math.PI/180)),A=[],O=[],h=(GN-1)/2;
+  for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){A.push((p.lat-(j-h)*dy).toFixed(2));O.push((p.lon+(i-h)*dx).toFixed(2))}
+  const ask=async(la,lo,v,ms,x='')=>{const r=await get(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=${v}&models=${ms.map(m=>M[m])}&forecast_hours=28&timeformat=unixtime&timezone=UTC${x}`);return Array.isArray(r)?r:[r]};
+  const at=(c,v,m,i)=>c.hourly[v+'_'+M[m]]?.[i],r1=v=>v===null?null:Math.round(v*100)/100;
+  const cube=(j,fn)=>j[0].hourly.time.map((_,i)=>j.map(c=>r1(fn(c,i)))),avg=(v,ms)=>(c,i)=>mean(ms.map(m=>at(c,v,m,i)));
+  try{
+    const o={id:p.id,lat:p.lat,lon:p.lon,dx,dy};let j;
+    if(k==='p'){j=await ask(A,O,'precipitation',GM);o.P=cube(j,avg('precipitation',GM))}
+    else if(k==='t'){
+      // sieť ide v nadmorskej výške modelu, aby mapa neskákala medzi dolinou a hrebeňom, mestá vo svojej
+      const C=MAPA.c.filter(c=>Math.abs(c[1]-p.lat)<h*dy&&Math.abs(c[2]-p.lon)<h*dx).slice(0,40);
+      const[a,b]=await Promise.all([ask(A,O,'temperature_2m,cloud_cover',GM,'&elevation='+A.map(()=>'nan')),C.length?ask(C.map(c=>c[1]),C.map(c=>c[2]),'temperature_2m',GM).catch(()=>null):null]);
+      j=a;o.T=cube(j,avg('temperature_2m',GM));o.C=cube(j,avg('cloud_cover',GM));if(b)o.c=Object.fromEntries(C.map((c,i)=>[c[0],b[i].hourly.time.map((_,q)=>r1(avg('temperature_2m',GM)(b[i],q)))]));
+    }else{
+      /* riziko búrky 0 až 3: model ju priamo hlási, alebo má dosť energie (CAPE, J/kg) a zároveň zrážky */
+      j=await ask(A,O,'cape,precipitation,weather_code',SM);
+      o.S=cube(j,(c,i)=>mean(SM.map(m=>{const w=at(c,'weather_code',m,i),e=at(c,'cape',m,i),r=at(c,'precipitation',m,i);if(!ok(w)&&!ok(e))return null;return w>=95?3:!(r>=.1)||!(e>=300)?0:e>=1000&&r>=.5?2.5:1+Math.min(1,(e-300)/700)})));
+    }
+    o.t=j[0].hourly.time.map(x=>x*1000);o.at=Date.now();delete tried[key];G[k]=o;save('rosnicka-mapa-'+k,o);
+  }catch(e){console.error(e)}
+  if(busy[k]===key)busy[k]=null;mapDraw();
+}
 function layer(i){
   if(layers[i])return layers[i];const n=rad.n,c=document.createElement('canvas');c.width=c.height=n;
-  const g=c.getContext('2d'),D=g.createImageData(n,n),f=rad.F[i];for(let k=0;k<f.length;k++)if(f[k])D.data.set(LUT.subarray(f[k]*4,f[k]*4+4),k*4);
+  const g=c.getContext('2d'),D=g.createImageData(n,n),f=rad.F[i],T=DEF.zrazky.lut;for(let k=0;k<f.length;k++)if(f[k])D.data.set(T.subarray(f[k]*4,f[k]*4+4),k*4);
   g.putImageData(D,0,0);return layers[i]=c;
 }
-/* Predpoveď modelov pre okolie: sieť bodov po 25 km, hodinové úhrny, priemer modelov, ktoré pokrývajú celú mapu. */
-const GX=15,GY=11,GD=25,GM=['ald','eu','ifs','ai'];let grid=null,gtry={},vis=false;
-async function gridLoad(){
-  const p=place();if(!vis||!p||!rad||rad.id!==p.id||document.hidden)return;
-  const same=g=>g&&g.id===p.id&&g.lat===p.lat;if(!same(grid)){grid=load('rosnicka-mapa',null);if(!same(grid))grid=null;else mapDraw()}
-  if(grid&&Date.now()-grid.at<90*6e4||gtry.id===p.id&&Date.now()-gtry.at<2*6e4)return;gtry={id:p.id,at:Date.now()};
-  const dy=GD/111.2,dx=GD/(111.32*Math.cos(p.lat*Math.PI/180)),A=[],O=[];
-  for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){A.push((p.lat-(j-(GY-1)/2)*dy).toFixed(2));O.push((p.lon+(i-(GX-1)/2)*dx).toFixed(2))}
-  try{
-    const j=await get(`https://api.open-meteo.com/v1/forecast?latitude=${A}&longitude=${O}&hourly=precipitation&models=${GM.map(m=>M[m])}&forecast_hours=28&timeformat=unixtime&timezone=UTC`);
-    const t=j[0].hourly.time.map(x=>x*1000),V=t.map((_,k)=>j.map(c=>{const v=mean(GM.map(m=>c.hourly['precipitation_'+M[m]]?.[k]));return v===null?0:Math.round(v*100)}));
-    if(place()!==p)return;grid={id:p.id,lat:p.lat,at:Date.now(),t,V,dx,dy};save('rosnicka-mapa',grid);mapDraw();
-  }catch(e){console.error(e)}
-}
-/* mm za hodinu → dBZ (Marshall–Palmer), aby mali radar a modely rovnaké farby */
-function field(k){
-  const C=8,w=(GX-1)*C+1,h=(GY-1)*C+1,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),D=g.createImageData(w,h),V=grid.V[k];
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=Math.min(GX-2,x/C|0),j=Math.min(GY-2,y/C|0),u=x/C-i,q=y/C-j,o=j*GX+i,mm=((V[o]*(1-u)+V[o+1]*u)*(1-q)+(V[o+GX]*(1-u)+V[o+GX+1]*u)*q)/100;
-    if(mm<.05)continue;const d=Math.min(255,Math.max(1,Math.round(43+16*Math.log10(mm))));D.data.set(LUT.subarray(d*4,d*4+4),(y*w+x)*4)}
+function field(V,d){
+  const C=8,w=(GN-1)*C+1,c=document.createElement('canvas');c.width=c.height=w;const g=c.getContext('2d'),D=g.createImageData(w,w);
+  for(let y=0;y<w;y++)for(let x=0;x<w;x++){const i=Math.min(GN-2,x/C|0),j=Math.min(GN-2,y/C|0),u=x/C-i,q=y/C-j,o=j*GN+i;
+    let s=0,t=0;for(const[a,b]of[[V[o],(1-u)*(1-q)],[V[o+1],u*(1-q)],[V[o+GN],(1-u)*q],[V[o+GN+1],u*q]])if(ok(a)){s+=a*b;t+=b}
+    if(t<.5)continue;const v=d.ix(s/t);if(v)D.data.set(d.lut.subarray(v*4,v*4+4),(y*w+x)*4)}
   g.putImageData(D,0,0);return c;
 }
-/* kroky posuvníka: meranie, posunutý radar, hodiny modelov */
+/* kroky posuvníka: meranie, posunutý radar, hodiny modelov. `now` je krok, ktorý platí teraz. */
 function steps(){
-  const o=rad.T.map((at,i)=>({k:'r',i,at}));if(rad.v)for(let L=10;L<=60;L+=10)o.push({k:'e',L,at:rad.at+L*6e4});
-  const end=o[o.length-1].at;if(grid&&grid.id===rad.id&&grid.lat===rad.lat)grid.t.forEach((at,i)=>{if(at>end&&at<=rad.at+25*H)o.push({k:'g',i,at})});
-  return o;
+  const p=place(),g=p&&gridOf(DEF[lay].g,p),t=Date.now(),o=[];let now=0,from=t-H/2,till=t+24.5*H;
+  if(lay==='zrazky'){
+    from=t;if(rad&&p&&rad.id===p.id&&rad.lat===p.lat&&t-rad.at<40*6e4){rad.T.forEach((at,i)=>o.push({k:'r',i,at}));now=o.length-1;if(rad.v)for(let L=10;L<=60;L+=10)o.push({k:'e',L,at:rad.at+L*6e4});from=o[o.length-1].at}
+    till=t+25*H}
+  else if(lay==='burky'){from=t;till=t+25*H}
+  if(g)g.t.forEach((at,i)=>{if(at>from&&at<=till)o.push({k:'g',i,at})});
+  o.now=now;return o;
 }
-function mapReset(){layers=[];if(rad.id!==mid||mi>=steps().length){play(0);mi=null}mid=rad.id}
-function play(on){clearInterval(tick);tick=0;if(on){if(mi===null||mi>=steps().length-1)mi=0;let hold=0;tick=setInterval(()=>{if(document.hidden||!rad)return;if(mi>=steps().length-1&&hold++<3)return;hold=0;mi=(mi+1)%steps().length;mapDraw()},450)}
+const idxOf=Q=>sel===null?Q.now:Q.reduce((b,x,i)=>Math.abs(x.at-sel)<Math.abs(Q[b].at-sel)?i:b,0);
+function mapReset(){layers=[]}
+function play(on){clearInterval(tick);tick=0;
+  if(on){let Q=steps(),hold=0;if(!Q.length)on=false;else{if(idxOf(Q)>=Q.length-1)sel=Q[0].at;
+    tick=setInterval(()=>{if(document.hidden)return;if(view!=='mapa')return play(0);Q=steps();if(!Q.length)return;const i=idxOf(Q);if(i>=Q.length-1&&hold++<3)return;hold=0;sel=Q[(i+1)%Q.length].at;mapDraw()},450)}}
   mq('#mplay').innerHTML=on?'<svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor"><path d="M5 3h4v16H5zM13 3h4v16h-4z"/></svg>':'<svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor"><path d="M6 3l13 8-13 8z"/></svg>';mq('#mplay').setAttribute('aria-label',on?'Zastaviť':'Prehrať')}
 function mapDraw(){
-  if(!rad||!mapEl.isConnected||!P)return;
-  const W=cv.clientWidth,h=cv.clientHeight,q=Math.min(3,devicePixelRatio||1);if(!W)return;
-  const n=rad.n,Q=steps(),last=rad.T.length-1,i=mi===null?last:Math.min(mi,Q.length-1),{k:kind,at}=Q[i],L=Q[i].L||0,fc=kind==='e',mod=kind==='g',z=W/(near?150:400);
+  const p=place();if(view!=='mapa'||!p)return;
+  const W=cv.clientWidth,h=cv.clientHeight,q=Math.min(3,devicePixelRatio||1);if(!W||!h)return;
+  const d=DEF[lay],tz=P?.tz,Q=steps(),i=Q.length?idxOf(Q):0,s=Q[i]||{k:'',at:Date.now()},at=s.at,mod=s.k==='g',fc=s.k==='e',gr=gridOf(d.g,p);
   if(cv.width!==Math.round(W*q)||cv.height!==Math.round(h*q)){cv.width=Math.round(W*q);cv.height=Math.round(h*q)}
-  const g=cv.getContext('2d'),my=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360))/Math.PI/2,w=n*64,X=lon=>W/2+(lon-rad.lon)/360*w*z,Y=lat=>h/2-(my(lat)-my(rad.lat))*w*z;
-  g.setTransform(q,0,0,q,0,0);g.fillStyle='#1d1e21';g.fillRect(0,0,W,h);g.lineJoin='round';
+  const kp=40075*Math.cos(p.lat*Math.PI/180)/32768,z=Math.max(W,h)*kp/(near?120:320),ppk=z/kp;
+  const g=cv.getContext('2d'),my=a=>Math.log(Math.tan(Math.PI/4+a*Math.PI/360))/Math.PI/2,w=32768,X=lon=>W/2+(lon-p.lon)/360*w*z,Y=lat=>h/2-(my(lat)-my(p.lat))*w*z;
+  g.setTransform(q,0,0,q,0,0);g.fillStyle='#1d1e21';g.fillRect(0,0,W,h);g.lineJoin='round';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   const lines=(A,col,lw)=>{g.beginPath();for(const l of A){let x=l[0],y=l[1];g.moveTo(X(x/500),Y(y/500));for(let k=2;k<l.length;k+=2){x+=l[k];y+=l[k+1];g.lineTo(X(x/500),Y(y/500))}}g.strokeStyle=col;g.lineWidth=lw;g.stroke()};
   lines(MAPA.r,'#34516b',near?1.6:1);
-  if(mod){const A=(GX-1)/2*grid.dx,B=(GY-1)/2*grid.dy,x=X(rad.lon-A),y=Y(rad.lat+B);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(field(Q[i].i),x,y,X(rad.lon+A)-x,Y(rad.lat-B)-y)}else{
-  const dx=fc?rad.v.x*L:0,dy=fc?rad.v.y*L:0,x0=W/2+(dx-n/2)*z,y0=h/2+(dy-n/2)*z;
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=fc?.8:1;g.drawImage(layer(Math.min(i,last)),x0,y0,n*z,n*z);g.globalAlpha=1;
-  // kam odhad nevidí, tam nesmie vyzerať sucho
-  g.beginPath();g.rect(0,0,W,h);g.rect(x0,y0,n*z,n*z);g.fillStyle='#3a3c42';g.fill('evenodd')}
-  lines(MAPA.b,'#c9ccd2',1.2);
-  const F='Figtree,sans-serif',box=[],hit=b=>box.some(a=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
-  const text=(s,x,y,bold,col)=>{g.font=`${bold?700:500} ${bold?15:13}px ${F}`;const tw=g.measureText(s).width,b=[x-6,y-9,x+tw+10,y+9];if(b[2]>W-2){b[0]=x-tw-10;b[2]=x+6}if(!bold&&(hit(b)||b[0]<2||b[1]<2||b[3]>h-2||b[2]>W-50&&b[1]<50))return false;box.push(b);
-    g.textBaseline='middle';g.lineWidth=3.5;g.strokeStyle='#131416e0';const tx=b[0]===x-6?x+7:x-7-tw;g.strokeText(s,tx,y);g.fillStyle=col;g.fillText(s,tx,y);return true};
-  const nm=place()?.n||'';text(nm,W/2,h/2,1,'#fff');
-  for(const[s,la,lo,rk]of MAPA.c){if(rk>(near?2:W>380?1:0)||s===nm)continue;const x=X(lo),y=Y(la);if(x<4||y<4||x>W-4||y>h-4||Math.hypot(x-W/2,y-h/2)<14)continue;if(text(s,x,y,0,'#e4e5e7')){g.beginPath();g.arc(x,y,2.2,0,7);g.fillStyle='#e4e5e7';g.fill()}}
+  if(mod){const A=(GN-1)/2*gr.dx,B=(GN-1)/2*gr.dy,x=X(p.lon-A),y=Y(p.lat+B);g.drawImage(field(gr[d.f][s.i],d),x,y,X(p.lon+A)-x,Y(p.lat-B)-y)}
+  else if(s.k){
+    const L=s.L||0,n=rad.n,dx=fc?rad.v.x*L:0,dy=fc?rad.v.y*L:0,x0=W/2+(dx-n/2)*z,y0=h/2+(dy-n/2)*z;
+    g.globalAlpha=fc?.8:1;g.drawImage(layer(fc?rad.T.length-1:s.i),x0,y0,n*z,n*z);g.globalAlpha=1;
+    // kam odhad nevidí, tam nesmie vyzerať sucho
+    g.beginPath();g.rect(0,0,W,h);g.rect(x0,y0,n*z,n*z);g.fillStyle='#3a3c42';g.fill('evenodd')}
+  lines(MAPA.b,lay==='teplota'||lay==='oblacnost'?'#0f1012cc':'#c9ccd2',1.3);
+  const F='Figtree,sans-serif',box=[[W-56,0,W,56]],hit=b=>box.some(a=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
+  const text=(s,x,y,bold)=>{g.font=`${bold?700:lay==='teplota'?600:500} ${bold?15:13}px ${F}`;const tw=g.measureText(s).width,b=[x-6,y-9,x+tw+10,y+9];if(b[2]>W-2){b[0]=x-tw-10;b[2]=x+6}if(!bold&&(hit(b)||b[0]<2||b[1]<2||b[3]>h-2))return false;box.push(b);
+    g.textBaseline='middle';g.lineWidth=3.5;g.strokeStyle='#131416e0';const tx=b[0]===x-6?x+7:x-7-tw;g.strokeText(s,tx,y);g.fillStyle='#fff';g.fillText(s,tx,y);return true};
+  const nm=p.n,here=lay==='teplota'&&mod&&P?P.temp[P.t.indexOf(at)]:null;text(nm+(ok(here)?' '+deg(here):''),W/2,h/2,1);
+  for(const[c,la,lo,rk]of MAPA.c){if(rk>(near?2:ppk>1.25?1:0)||c===nm)continue;const x=X(lo),y=Y(la);if(x<4||y<4||x>W-4||y>h-4||Math.hypot(x-W/2,y-h/2)<14)continue;const v=lay==='teplota'&&mod?gr.c?.[c]?.[s.i]:null;if(text(c+(ok(v)?' '+deg(v):''),x,y,0)){g.beginPath();g.arc(x,y,2.2,0,7);g.fillStyle='#fff';g.fill()}}
   g.beginPath();g.arc(W/2,h/2,5,0,7);g.fillStyle='#8fd14a';g.fill();g.lineWidth=2;g.strokeStyle='#131416';g.stroke();
-  const m=mq('#mt'),hr=x=>+new Intl.DateTimeFormat('en-GB',{timeZone:P.tz,hour:'2-digit',hourCycle:'h23'}).format(x),dk=x=>new Intl.DateTimeFormat('sv',{timeZone:P.tz}).format(x);
-  const t=mod?`${hr(at-H)}–${hr(at)||24} h`:time(at,P.tz),src=mod?`${dk(at-H)===dk(Date.now())?'dnes':'zajtra'}, modely`:fc?'odhad':i===last?'najnovší':'namerané';
-  m.max=Q.length-1;m.value=i;m.setAttribute('aria-valuetext',`${t}, ${src}`);
-  const pc=j=>j/(Q.length-1)*100+'%';m.style.setProperty('--now',pc(last));m.style.setProperty('--est',pc(last+(rad.v?6:0)));
-  mq('#ml').innerHTML=`${t}<small>${src}</small>`;cv.setAttribute('aria-label',`Mapa zrážok okolo miesta ${nm}, ${t}, ${src}`);
+  const m=mq('#mt'),hr=x=>+new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'}).format(x),dk=x=>new Intl.DateTimeFormat('sv',{timeZone:tz}).format(x),sum=mod&&(lay==='zrazky'||lay==='burky'),t0=sum?at-H:at;
+  const t=!Q.length?'':sum?`${hr(t0)}–${hr(at)||24} h`:time(at,tz),day=dk(t0)===dk(Date.now())?'dnes':'zajtra',src=!Q.length?'':mod?lay==='zrazky'?day+', modely':day:fc?'odhad':i===Q.now?'najnovší':'namerané';
+  m.disabled=mq('#mplay').disabled=!Q.length;m.max=Math.max(1,Q.length-1);m.value=i;m.setAttribute('aria-valuetext',`${t}, ${src}`);
+  const nr=Q.filter(x=>x.k==='r').length,ne=Q.filter(x=>x.k==='e').length,pc=j=>Math.max(0,j)/Math.max(1,Q.length-1)*100+'%';m.style.setProperty('--now',pc(nr-1));m.style.setProperty('--est',pc(nr-1+ne));
+  mq('#ml').innerHTML=`${t}<small>${src}</small>`;cv.setAttribute('aria-label',`${LAY[lay]} okolo miesta ${nm}, ${t}, ${src}`);
   mq('#mz').textContent=near?'−':'+';mq('#mz').setAttribute('aria-label',near?'Oddialiť mapu':'Priblížiť mapu');
-  const has=Q[Q.length-1].k==='g';
-  mq('#mh').textContent=`Hodinu dozadu je meranie${rad.v?', hodinu dopredu odhad podľa pohybu zrážok':''}${has?', ďalej priemer modelov po hodinách. Ten miesto prehánok ukazuje len približne':''}. V horách a pri snežení radar časť zrážok nevidí.`;
+  mapEl.querySelectorAll('[data-lay]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lay===lay));
+  const[l1,l2]=mapEl.querySelectorAll('.mg span');l1.textContent=d.a;l2.textContent=d.b;mq('.mg i').style.background=d.bar;
+  const none=gr&&lay==='burky'&&!Q.some(x=>gr.S[x.i].some(v=>v>=.15));
+  mq('#mh').textContent=!gr&&busy[d.g]?'Sťahujem predpoveď modelov…':!gr?'Predpoveď modelov pre mapu sa nepodarilo stiahnuť. O chvíľu to skúsim znova.':
+    lay==='zrazky'?`${nr?`Hodinu dozadu je meranie${ne?', hodinu dopredu odhad podľa pohybu zrážok':''}, ďalej priemer modelov.`:'Priemer modelov po hodinách.'} V horách a pri snežení radar časť zrážok nevidí.`:
+    lay==='teplota'?'Priemer modelov. Čísla pri mestách rátajú s ich nadmorskou výškou.':
+    lay==='oblacnost'?'Priemer modelov. Čím svetlejšia plocha, tým viac oblakov.':
+    `${none?'Modely v okolí do 24 hodín búrky nečakajú.':'Riziko podľa energie v ovzduší a zrážok v modeloch.'} Nie sú to namerané blesky.`;
 }
 mq('#mplay').onclick=()=>{play(!tick);mapDraw()};
-mq('#mt').oninput=e=>{play(0);mi=+e.target.value;if(mi===rad?.T.length-1)mi=null;mapDraw()};
+mq('#mt').oninput=e=>{play(0);const Q=steps(),i=+e.target.value;if(Q[i])sel=i===Q.now?null:Q[i].at;mapDraw()};
 mq('#mz').onclick=()=>{near=1-near;mapDraw()};
-play(0);new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;gridLoad()},{rootMargin:'200px'}).observe(mapEl);addEventListener('resize',mapDraw);document.fonts?.ready.then(mapDraw);
+mq('.seg').onclick=e=>{const b=e.target.closest('[data-lay]');if(!b)return;lay=b.dataset.lay;if(sel!==null&&sel<Date.now())sel=null;mapDraw();gridLoad()};
+play(0);new ResizeObserver(mapDraw).observe(cv);document.fonts?.ready.then(mapDraw);
+try{localStorage.removeItem('rosnicka-mapa')}catch{}
+
+/* ---------- obrazovky ---------- */
+function show(v){view=v;document.body.dataset.v=v;document.querySelectorAll('nav [data-view]').forEach(b=>b.dataset.view===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v!=='mapa')play(0);render();scrollTo(0,0);mapDraw();gridLoad()}
+$('nav').onclick=e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)};
+new ResizeObserver(()=>{if(sc)scene(...sc)}).observe($('#hero'));
 
 /* ---------- miesta ---------- */
 let found=null,timer,qn=0;
@@ -603,7 +684,7 @@ function list(){
   const L=found||S.places;
   $('#list').innerHTML=L.map((p,j)=>`<div class="row"><button data-pick="${j}"><span class="${!found&&p.id===S.cur?'sel':''}">${esc(p.n)}</span>${p.a?`<small>${esc(p.a)}</small>`:''}</button>${found?'':`<button class="del" data-del="${j}" aria-label="Odstrániť ${esc(p.n)}">Odstrániť</button>`}</div>`).join('');
 }
-function choose(p){if(!S.places.some(x=>x.id===p.id))S.places.push(p);S.cur=p.id;open=null;save('rosnicka',S);$('#dPlaces').close();render();scrollTo(0,0);refresh()}
+function choose(p){if(!S.places.some(x=>x.id===p.id))S.places.push(p);S.cur=p.id;open=null;sel=null;save('rosnicka',S);$('#dPlaces').close();render();mapDraw();gridLoad();scrollTo(0,0);refresh()}
 function sheet(){found=null;qn++;clearTimeout(timer);$('#q').value='';msg('');list();$('#dPlaces').showModal()}
 $('#q').oninput=()=>{clearTimeout(timer);const q=$('#q').value.trim(),me=++qn;msg('');if(q.length<2){found=null;list();return}
   timer=setTimeout(async()=>{try{const r=await get('https://geocoding-api.open-meteo.com/v1/search?count=8&language=sk&name='+encodeURIComponent(q));if(me!==qn)return;
@@ -620,7 +701,7 @@ $('#out').onclick=e=>{if(e.target.closest('[data-places]'))return sheet();const 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();refresh()}});
 addEventListener('online',()=>refresh());
 let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;render()}});
-setInterval(()=>{if(document.hidden)return;if(Date.now()-lastTry>15*6e4)refresh();else if(place()&&P)radar(place());radarCard()},6e4);
+setInterval(()=>{if(document.hidden)return;if(Date.now()-lastTry>15*6e4)refresh();else if(place()&&P)radar(place());radarCard();mapDraw();gridLoad()},6e4);
 render();refresh();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
