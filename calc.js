@@ -90,11 +90,18 @@ function ahead(f,n,v,px,py,L,kmpx){
   for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)if(x*x+y*y<=r*r){const z=f[Math.round(y0+y)*n+Math.round(x0+x)];k++;sum+=z?z-20:-33}
   return Math.max(-15,sum/k);
 }
-/* šanca na zrážky z odrazu (dBZ) a šance modelov (%). Koeficienty: logistická regresia na 16 staniciach SHMÚ, december 2026.
-   Radar sám v horách a v zime veľa dažďa nevidí. `seen` je pozorovanie {wet, age v min, w}. */
+/* Šanca na zrážky o L minút z odrazu (dBZ), šance modelov (%) a pozorovania.
+   Koeficienty: logistická regresia na 16 staniciach SHMÚ, december 2026 (súčasnosť, +30 a +60 min).
+   Radar sám v horách a v zime veľa dažďa nevidí. `seen`: {wet, age v min, eq vzdialenosť v km} alebo {sure:true} od človeka na mieste. */
 function chance(z,prob,L=0,seen=null){
-  let x=-3.271+.728*(z+15)/10+.723*Math.log((prob+3)/(103-prob));
-  if(seen){const a=L+seen.age;x+=seen.w*(seen.wet?3.6-.008*a:Math.min(-.2,-1.1+.006*a))+(seen.sure?(seen.wet?3:-3)*Math.exp(-a/20):0)}
+  if(seen?.sure&&seen.wet){z=Math.max(z,8);prob=Math.max(prob,40)} // človek vidí dážď: radar alebo modely ho zjavne podcenili
+  const k=Math.min(1,Math.max(0,(L-30)/30));
+  let x=-3.35+.6*k+(.73-.38*k)*(z+15)/10+(.66+.09*k)*Math.log((prob+3)/(103-prob));
+  if(seen){
+    const a=L+seen.age, own=a<30?1.8+(30-a)*.05:Math.max(.3,1.8-(a-30)*.027), nb=a<30?.75:Math.max(.2,.75-(a-30)*.008), g=seen.sure?1:Math.exp(-seen.eq/6);
+    x+=seen.wet?own*g+nb*(1-g):-.3*g;
+    if(seen.sure)x+=(seen.wet?3:-5)*Math.exp(-a/20);
+  }
   return 1/(1+Math.exp(-x));
 }
 return{ok,dist,near,learn,merge,blend,nudge,dbz,motion,ahead,chance};
