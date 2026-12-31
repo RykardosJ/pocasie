@@ -52,7 +52,8 @@ function nudge(t,val,res,at,eq){
 }
 
 /* ---- radar ---- */
-/* paleta RainViewer „Universal Blue“ → dBZ */
+/* paleta RainViewer „Universal Blue“ → dBZ. Slabé odrazy (−10 až 14 dBZ) sú polopriehľadné a spozná ich priehľadnosť. V snímke je uložené dBZ+20, 0 = nič. */
+const WEAK=[20,25,30,36,41,46,52,57,62,68,73,78,84,89,94,100,110,120,130,140,150,160,170,180,190];
 const PAL=(()=>{const o=[],add=(d,l)=>l.forEach((c,i)=>o.push([...c.split(',').map(Number),d+i]));
   add(15,['136,221,238','108,209,235','81,197,232','54,186,229','27,174,226','0,163,224','0,154,213','0,145,202','0,136,191','0,127,180','0,119,170','0,112,163','0,105,156','0,98,149','0,91,142','0,85,136','0,81,128','0,78,120','0,74,112','0,71,104']);
   add(35,['255,238,0','255,224,0','255,210,0','255,197,0','255,183,0','255,170,0','255,159,0','255,149,0','255,139,0','255,129,0','255,54,0']);return o})();
@@ -60,16 +61,16 @@ const seen=new Map();
 function near1(r,g,b){const k=r<<16|g<<8|b;let v=seen.get(k);if(v===undefined){let q=1e9;for(const[R,G,B,d]of PAL){const e=(R-r)**2+(G-g)**2+(B-b)**2;if(e<q){q=e;v=d}}seen.set(k,v)}return v}
 function dbz(rgba){
   const n=rgba.length/4,o=new Uint8Array(n);
-  for(let i=0;i<n;i++){const j=i*4;if(rgba[j+3]<250)continue;o[i]=near1(rgba[j],rgba[j+1],rgba[j+2])}
+  for(let i=0;i<n;i++){const j=i*4,a=rgba[j+3];if(a<10)continue;
+    if(a<230){let k=0;while(k<24&&a>(WEAK[k]+WEAK[k+1])/2)k++;o[i]=10+k}else o[i]=20+near1(rgba[j],rgba[j+1],rgba[j+2])}
   return o;
 }
-const rate=z=>z<15?0:Math.min(100,(10**(z/10)/200)**.625);
 function half(a,n){const m=n>>1,o=new Float32Array(m*m);for(let y=0;y<m;y++)for(let x=0;x<m;x++){const i=2*y*n+2*x;o[y*m+x]=(a[i]+a[i+1]+a[i+n]+a[i+n+1])/4}return o}
 /* pohyb zrážok: posun, pri ktorom sa snímky najlepšie prekrývajú. frames od najstaršej, krok v minútach. Výsledok v bodoch za minútu. */
 function motion(frames,n,step,kmpx){
   const m=n>>2,small=frames.map(f=>half(half(f,n),n>>1)),gap=Math.min(2,small.length-1);if(gap<1)return null;
   const R=Math.min(m>>2,Math.ceil(130/60*step*gap/(kmpx*4))),pairs=[];for(let i=small.length-1;i-gap>=0&&pairs.length<4;i--)pairs.push([small[i-gap],small[i]]);
-  let wet=0;for(const v of small[small.length-1])if(v>=12)wet++;if(wet<20)return null;
+  let wet=0;for(const v of small[small.length-1])if(v>=20)wet++;if(wet<20)return null;
   const S=[];let best=-2,bx=0,by=0;
   for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
     let c=0;for(const[a,b]of pairs){let ab=0,aa=0,bb=0,sa=0,sb=0,k=0;
@@ -84,11 +85,18 @@ function motion(frames,n,step,kmpx){
 }
 /* dážď v bode (px,py) o L minút: pozrie sa proti smeru pohybu, okolie rastie s časom */
 function ahead(f,n,v,px,py,L,kmpx){
-  const x0=px-v.x*L,y0=py-v.y*L,r=Math.max(1.5,(1.5+.1*L)/kmpx),R=Math.ceil(r);let k=0,wet=0,sum=0;
+  const x0=px-v.x*L,y0=py-v.y*L,r=Math.max(1.5,(1.5+.1*L)/kmpx),R=Math.ceil(r);let k=0,sum=0;
   if(x0-R<0||y0-R<0||x0+R>=n||y0+R>=n)return null;
-  for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)if(x*x+y*y<=r*r){const z=f[Math.round(y0+y)*n+Math.round(x0+x)];k++;if(z>=15)wet++;sum+=rate(z)}
-  return{p:wet/k,mm:sum/k};
+  for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++)if(x*x+y*y<=r*r){const z=f[Math.round(y0+y)*n+Math.round(x0+x)];k++;sum+=z?z-20:-33}
+  return Math.max(-15,sum/k);
 }
-return{ok,dist,near,learn,merge,blend,nudge,dbz,rate,motion,ahead};
+/* šanca na zrážky z odrazu (dBZ) a šance modelov (%). Koeficienty: logistická regresia na 16 staniciach SHMÚ, december 2026.
+   Radar sám v horách a v zime veľa dažďa nevidí. `seen` je pozorovanie {wet, age v min, w}. */
+function chance(z,prob,L=0,seen=null){
+  let x=-3.271+.728*(z+15)/10+.723*Math.log((prob+3)/(103-prob));
+  if(seen){const a=L+seen.age;x+=seen.w*(seen.wet?3.6-.008*a:Math.min(-.2,-1.1+.006*a))+(seen.sure?(seen.wet?3:-3)*Math.exp(-a/20):0)}
+  return 1/(1+Math.exp(-x));
+}
+return{ok,dist,near,learn,merge,blend,nudge,dbz,motion,ahead,chance};
 })();
 if(typeof module!=='undefined')module.exports=K;

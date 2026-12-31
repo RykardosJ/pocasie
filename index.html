@@ -88,6 +88,7 @@ section{margin-top:26px}
 .rb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:13px;color:var(--dim);text-align:center}
 .rb span{display:flex;align-items:flex-end;height:54px;background:var(--card);border-radius:6px;overflow:hidden;margin-bottom:4px}
 .rb i{width:100%;background:var(--rain)}
+.vid{display:flex;align-items:center;gap:10px;margin-top:12px}.vid span{flex:1}.vid button{min-height:44px;padding:0 16px;border-radius:12px;background:var(--card);font-weight:600}.vid button[aria-pressed=true]{background:var(--rain);color:#10202e}
 .hint{color:var(--dim);font-size:14px;margin:0 0 10px}
 footer{color:var(--dim);font-size:13px;padding:26px 0 calc(30px + env(safe-area-inset-bottom))}
 a{color:var(--frog)}
@@ -165,7 +166,7 @@ dialog{margin:auto;max-width:520px;border-radius:22px}
   <header><h2 id="hi">Odkiaľ je predpoveď</h2><button class="round" data-close aria-label="Zavrieť">✕</button></header>
   <h3>Päť modelov naraz</h3><p>Appka spája český ALADIN (2 km, na 3 dni), nemecké ICON-D2 (2 km, na 2 dni, len západ Slovenska) a ICON-EU (7 km, na 5 dní) a európske ECMWF IFS (9 km) a AIFS (umelá inteligencia) na 10 dní.</p>
   <h3>Učenie z meraní</h3><p>Pre najbližšie stanice SHMÚ porovná predpovede teploty za posledných 30 dní so skutočným meraním. Kto sa mýlil menej, má väčšiu váhu. Najbližšie hodiny opraví aj podľa toho, čo stanica namerala práve teraz. Mimo Slovenska majú modely rovnakú váhu.</p>
-  <h3>Dážď</h3><p>Percentá sú priemer šancí, ktoré udávajú modely. Rozpätie v mm ukazuje najsuchší a najmokrejší model. Najbližšiu hodinu odhaduje radar: appka zistí, kam sa zrážky posúvajú. Búrky vznikajú rýchlo a radar ich vopred nevidí.</p>
+  <h3>Dážď</h3><p>Percentá sú priemer šancí, ktoré udávajú modely. Rozpätie v mm ukazuje najsuchší a najmokrejší model. Najbližšia hodina spája radar, šance modelov a zrážkomer blízkej stanice. Radar sám v horách a v zime veľa dažďa nevidí. Keď ťukneš, či u teba prší, appka odhad na hodinu a pol prispôsobí. Búrky vznikajú rýchlo a vopred sa často nedajú zachytiť.</p>
   <h3>Zhoda modelov</h3><p>Tri paličky: modely sa takmer zhodujú. Dve: menšie rozdiely. Jedna: predpoveď ber s rezervou, buď sa líšia teploty, alebo jeden model čaká dážď a druhý nie.</p>
   <h3>Rosnička</h3><p>Čím krajších je najbližších 12 hodín, tým vyššie na rebríku sedí.</p>
   <h3>Výstrahy</h3><p>Appka nezobrazuje úradné výstrahy. Pri búrkach a na horách sleduj aj SHMÚ.</p>
@@ -305,6 +306,7 @@ function rungOf(f,i){
 const place=()=>S.places.find(p=>p.id===S.cur);
 const time=(x,tz)=>x?new Intl.DateTimeFormat('sk',{timeZone:tz,hour:'numeric',minute:'2-digit'}).format(x):'–';
 const bars=a=>`<span class="agree" role="img" aria-label="Zhoda modelov: ${['neznáma','nízka','stredná','vysoká'][a||0]}">${[1,2,3].map(x=>`<i class="${a>=x?'on':''}"></i>`).join('')}</span>`;
+const pct=v=>v>=10?Math.round(v/5)*5+' %':'';
 function render(){
   const p=place();$('#place span').textContent=p?p.n:'Rosnička';
   const c=p&&load('rosnicka-'+p.id,null);P=null;
@@ -314,12 +316,15 @@ function render(){
     P=null;scene(1,1,4);$('#temp').textContent='';$('#cond').textContent=p?'Čakám na predpoveď':'Kde ťa zaujíma počasie?';$('#feel').textContent='';$('#frogsay p').textContent='';
     $('#out').innerHTML=p?'':'<button class="main" data-places>Vybrať miesto</button>';return}
   const f=P,now=Date.now();let i=0;while(i<f.t.length-2&&f.t[i+1]<=now)i++;
-  const w=Math.min(1,Math.max(0,(now-f.t[i])/H)),ip=a=>ok(a[i])&&ok(a[i+1])?a[i]*(1-w)+a[i+1]*w:a[i],near=w>.5?i+1:i;
-  const today=f.days.find(d=>d.k===f.dk[i]),rung=rungOf(f,i);
-  scene(f.code[near],f.day[near]??1,rung);
-  $('#temp').textContent=deg(ip(f.temp));$('#cond').textContent=WORD[f.code[near]]||'';
+  const w=Math.min(1,Math.max(0,(now-f.t[i])/H)),ip=a=>ok(a[i])&&ok(a[i+1])?a[i]*(1-w)+a[i+1]*w:a[i],near=w>.5?i+1:i,S=soon(f);
+  let code=f.code[near];const wetNow=S&&S[0].p>=.6;
+  if(S){if(wetNow&&!(code>=51))code=f.temp[near]<.8?71:61;else if(S[0].p<.12&&code>=51)code=3}
+  const hx=$('.hours')?.scrollLeft||0;
+  const today=f.days.find(d=>d.k===f.dk[i]),rung=Math.min(rungOf(f,i),S&&S[0].p>=.5?1:4);
+  scene(code,f.day[near]??1,rung);
+  $('#temp').textContent=deg(ip(f.temp));$('#cond').textContent=WORD[code]||'';
   $('#feel').textContent=today?`Dnes ${deg(today.min)} až ${deg(today.max)}`:'';$('#frogsay p').textContent=SAY[rung];
-  let hrs='';for(let j=i;j<Math.min(i+25,f.t.length-1);j++)hrs+=`<div class="hr"><div class="t">${j===i?'Teraz':f.hour(f.t[j])+':00'}</div>${wicon(f.code[j],f.day[j]??1)}<b>${deg(j===i?ip(f.temp):f.temp[j])}</b><div class="r">${f.prob[j+1]>=10?Math.round(f.prob[j+1]/5)*5+' %':''}${f.rain[j+1]>=.1?'<br>'+num(f.rain[j+1])+' mm':''}</div></div>`;
+  let hrs='';for(let j=i;j<Math.min(i+25,f.t.length-1);j++)hrs+=`<div class="hr"><div class="t">${j===i?'Teraz':f.hour(f.t[j])+':00'}</div>${wicon(j===i?code:f.code[j],f.day[j]??1)}<b>${deg(j===i?ip(f.temp):f.temp[j])}</b><div class="r">${pct(j===i&&S?mean(S.map(x=>x.p))*100:f.prob[j+1])}${f.rain[j+1]>=.1?'<br>'+num(f.rain[j+1])+' mm':''}</div></div>`;
   const D=f.days.filter(d=>d.k>=f.dk[i]),lo=Math.min(...D.map(d=>d.min)),hi=Math.max(...D.map(d=>d.max)),sp=hi-lo||1;
   const dn=(d,j)=>d.k===f.dk[i]?'Dnes':new Intl.DateTimeFormat('sk',{timeZone:f.tz,weekday:'short'}).format(d.noon).replace(/^./,x=>x.toUpperCase());
   const dt=d=>new Intl.DateTimeFormat('sk',{timeZone:f.tz,day:'numeric',month:'numeric'}).format(d.noon);
@@ -327,6 +332,7 @@ function render(){
   <section class="nowbox"><h2>Práve teraz</h2><dl class="facts">${[['Pocitovo',deg(ip(f.feel))],['Vietor',num(ip(f.wind),0)+' km/h'],['Nárazy',num(f.gust[near],0)+' km/h'],['Vlhkosť',num(ip(f.hum),0)+' %'],['Východ slnka',time(f.rise[f.dk[i]],f.tz)],['Západ slnka',time(f.set[f.dk[i]],f.tz)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${station(p)}</section>
   <section><h2>Ďalšie dni</h2><p class="hint">Pri daždi vidíš šancu a rozpätie modelov. Paličky vpravo ukazujú, ako sa modely zhodujú. Ťuknutím na deň ich porovnáš.</p>${D.map((d,j)=>`<button class="day" id="d${d.k}" data-day="${d.k}" aria-expanded="${open===d.k}"><b>${dn(d,j)}<small>${dt(d)}</small></b>${wicon(d.code)}<span class="r">${d.hi>=.5?`${ok(d.prob)?Math.round(d.prob/5)*5+' %<br>':''}${Math.round(d.lo)===Math.round(d.hi)?Math.max(1,Math.round(d.hi)):Math.round(d.lo)+'–'+Math.round(d.hi)} mm`:''}</span><span class="rng"><i>${deg(d.min)}</i><span class="bar"><u style="left:${(d.min-lo)/sp*100}%;right:${(hi-d.max)/sp*100}%"></u></span><span>${deg(d.max)}</span></span>${bars(d.agree)}</button>${open===d.k?detail(f,d):''}`).join('')}</section>`;
   if(open)plot(f,D.find(d=>d.k===open));
+  if(hx)$('.hours').scrollLeft=hx;
   radarCard();
 }
 function station(p){
@@ -380,7 +386,7 @@ async function refresh(force){
 let idx=null;
 async function calibrate(p,raw){
   try{
-    if(!idx||Date.now()-idx.got>10*6e4){const j=await get('data/stanice.json');idx={got:Date.now(),s:j.s.map(([id,n,lat,lon,el,at,v])=>({id,n,lat,lon,el,at,v}))}}
+    if(!idx||Date.now()-idx.got>10*6e4){const j=await get('data/stanice.json');idx={got:Date.now(),s:j.s.map(([id,n,lat,lon,el,at,v,rain])=>({id,n,lat,lon,el,at,v,rain}))}}
     const st=K.near({lat:p.lat,lon:p.lon,el:raw.elevation},idx.s);if(!st.length)return false;
     const done=[];
     for(const s of st)try{done.push({s,c:await learnStation(s)})}catch(e){console.error(e)}
@@ -390,7 +396,8 @@ async function calibrate(p,raw){
     if(d){ // odchýlka: meranie mínus predpoveď pre samotnú stanicu
       const {s,c}=d,v=K.blend(c.t,c.F,A,B,s.at).val,i=c.t.findIndex((x,i)=>x<=s.at&&c.t[i+1]>s.at);
       if(i>=0&&ok(v[i])&&ok(v[i+1])){const w=(s.at-c.t[i])/3600;res={v:Math.max(-8,Math.min(8,s.v-v[i]*(1-w)-v[i+1]*w)),at:s.at,eq:s.eq,n:s.n,km:s.km,t:s.v}}}
-    save('rosnicka-cal-'+p.id,{A,B,res,st:done.map(({s})=>[s.n,Math.round(s.km)])});return true;
+    const g=st.find(s=>ok(s.rain)&&s.eq<15&&now-s.at<3600);
+    save('rosnicka-cal-'+p.id,{A,B,res,wet:g?{n:g.n,at:g.at,mm:g.rain,eq:g.eq}:null,st:done.map(({s})=>[s.n,Math.round(s.km)])});return true;
   }catch(e){console.error(e);return false}
 }
 async function learnStation(s){
@@ -407,7 +414,7 @@ async function learnStation(s){
 /* ---------- radar ---------- */
 let rad=null;
 async function radar(p){
-  if(p.lat<46||p.lat>51.3||p.lon<11||p.lon>23.5){rad=null;radarCard();return}
+  if(p.lat<46||p.lat>51.3||p.lon<11||p.lon>23.5){if(rad){rad=null;render()}return}
   if(rad&&rad.id===p.id&&rad.lat===p.lat&&Date.now()-rad.got<4*6e4)return;
   try{
     const j=await get('https://api.rainviewer.com/public/weather-maps.json'),L=j.radar.past.slice(-6),n=512;
@@ -416,18 +423,33 @@ async function radar(p){
     const km=40075*Math.cos(p.lat*Math.PI/180)/(n*64),v=K.motion(F,n,10,km),at=L[L.length-1].time*1000;
     if(place()!==p)return;rad={id:p.id,lat:p.lat,got:Date.now(),at,n,km,v,f:F[F.length-1]};
   }catch(e){console.error(e);if(rad?.id!==p.id||Date.now()-rad.at>40*6e4)rad=null}
-  radarCard();
+  render();
+}
+/* pozorovanie: čo hlási človek na mieste, inak zrážkomer blízkej stanice */
+function seenNow(p){
+  const u=load('rosnicka-vidim',null),now=Date.now();
+  if(u&&u.id===p.id&&now-u.at<90*6e4)return{wet:u.wet,age:(now-u.at)/6e4,w:1,sure:true,at:u.at};
+  const g=load('rosnicka-cal-'+p.id,null)?.wet;
+  if(g&&now/1000-g.at<3600)return{wet:g.mm>=.02,age:now/6e4-g.at/60,w:.7*Math.exp(-g.eq/15),n:g.n,at:g.at*1000};
+  return null;
+}
+function soon(f){
+  const r=rad,p=place(),now=Date.now();if(!r||!p||r.id!==p.id||!f||now-r.at>40*6e4)return null;
+  const seen=seenNow(p);
+  return[0,10,20,30,40,50,60].map(m=>{const t=now+m*6e4,i=f.t.findIndex(x=>x>=t),z=K.ahead(r.f,r.n,r.v||{x:0,y:0},r.n/2,r.n/2,Math.max(0,(now-r.at)/6e4+m),r.km);
+    return{m,p:K.chance(z??-15,f.prob[i]??30,m,seen)}});
 }
 function radarCard(){
-  const el=$('#radar');if(!el)return;const p=place(),r=rad;
-  if(!r||!p||r.id!==p.id||!P||Date.now()-r.at>40*6e4){el.innerHTML='';return}
-  const now=Date.now(),S=[0,10,20,30,40,50,60].map(m=>({m,...(K.ahead(r.f,r.n,r.v||{x:0,y:0},r.n/2,r.n/2,Math.max(0,(now-r.at)/6e4+m),r.km)||{p:0,mm:0})}));
-  const T=m=>time(now+m*6e4,P.tz),mx=S.reduce((a,x)=>x.p>a.p?x:a),snow=P.temp[P.t.findIndex(x=>x>now)]<.8,co=snow?'snežiť':'pršať';
+  const el=$('#radar');if(!el)return;const p=place(),S=soon(P);if(!S){el.innerHTML='';return}
+  const now=Date.now(),T=m=>time(now+m*6e4,P.tz),mx=S.reduce((a,x)=>x.p>a.p?x:a),snow=P.temp[P.t.findIndex(x=>x>now)]<.8,co=snow?'snežiť':'pršať',seen=seenNow(p);
   let s;
-  if(S[0].p>=.5){const e=S.find(x=>x.p<.3);s=e?`Radar vidí zrážky priamo nad tebou. Okolo ${T(e.m)} by mali ustať.`:'Radar vidí zrážky priamo nad tebou. Do hodiny zrejme neustanú.'}
-  else if(mx.p<.15)s=`Do ${T(60)} by nemalo ${co}.`;
+  if(S[0].p>=.5){const e=S.find(x=>x.p<.35);s=`${seen?.sure?`U teba ${snow?'sneží':'prší'}.`:`Teraz tu zrejme ${snow?'sneží':'prší'}.`} ${e?`Okolo ${T(e.m)} by to mohlo ustať.`:`Do ${T(60)} to asi neprestane.`}`}
+  else if(mx.p<.15)s=`Do ${T(60)} zrážky nečakám.`;
   else{const e=S.find(x=>x.p>=Math.min(.5,mx.p));s=mx.p>=.5?`Okolo ${T(e.m)} začne asi ${co}.`:`Do ${T(60)} môže ${co}, šanca je asi ${Math.round(mx.p*20)*5} %.`}
-  el.innerHTML=`<section><h2>Najbližšia hodina podľa radaru</h2><p style="margin:0 0 10px">${s}</p><div class="rb" role="img" aria-label="Šanca na zrážky po desiatich minútach: ${S.map(x=>Math.round(x.p*100)+' %').join(', ')}">${S.map(x=>`<div><span><i style="height:${Math.round(x.p*100)}%"></i></span>${T(x.m)}</div>`).join('')}</div><p class="hint" style="margin:8px 0 0">Výška stĺpca je šanca na zrážky. Snímka z ${time(r.at,P.tz)}. Slabé mrholenie radar nemusí zachytiť.</p></section>`;
+  const b=(w,t)=>`<button data-vidim="${w}" aria-pressed="${!!seen?.sure&&seen.wet===!!w}">${t}</button>`;
+  el.innerHTML=`<section><h2>Najbližšia hodina</h2><p style="margin:0 0 10px">${s}</p><div class="rb" role="img" aria-label="Šanca na zrážky po desiatich minútach: ${S.map(x=>Math.round(x.p*100)+' %').join(', ')}">${S.map(x=>`<div><span><i style="height:${Math.round(x.p*100)}%"></i></span>${T(x.m)}</div>`).join('')}</div>
+  <div class="vid"><span>Čo vidíš z okna?</span>${b(1,'Prší')}${b(0,'Neprší')}</div>
+  <p class="hint" style="margin:8px 0 0">Výška stĺpca je šanca na zrážky. Spája radar z ${time(rad.at,P.tz)}, modely${seen?.sure?` a to, čo si videl o ${time(seen.at,P.tz)}`:seen?` a zrážkomer ${esc(seen.n)} z ${time(seen.at,P.tz)}`:''}.</p></section>`;
 }
 
 /* ---------- miesta ---------- */
@@ -449,7 +471,8 @@ $('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   else{const [p]=S.places.splice(b.dataset.del,1);try{['','cal-'].forEach(x=>localStorage.removeItem('rosnicka-'+x+p.id))}catch{}if(S.cur===p.id){S.cur=S.places[0]?.id??null;open=null}save('rosnicka',S);list();render();refresh()}};
 $('#place').onclick=sheet;$('#info').onclick=()=>$('#dInfo').showModal();
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
-$('#out').onclick=e=>{if(e.target.closest('[data-places]'))return sheet();const b=e.target.closest('[data-day]');if(!b)return;const k=b.dataset.day,x=$('.hours').scrollLeft;open=open===k?null:k;render();$('.hours').scrollLeft=x;document.getElementById('d'+k)?.focus({preventScroll:true})};
+$('#out').onclick=e=>{if(e.target.closest('[data-places]'))return sheet();const v=e.target.closest('[data-vidim]');if(v){const w=v.dataset.vidim==='1',on=v.getAttribute('aria-pressed')==='true';if(on)localStorage.removeItem('rosnicka-vidim');else save('rosnicka-vidim',{id:S.cur,at:Date.now(),wet:w});render();$(`[data-vidim="${v.dataset.vidim}"]`)?.focus({preventScroll:true});return}
+  const b=e.target.closest('[data-day]');if(!b)return;const k=b.dataset.day,x=$('.hours').scrollLeft;open=open===k?null:k;render();$('.hours').scrollLeft=x;document.getElementById('d'+k)?.focus({preventScroll:true})};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();refresh()}});
 addEventListener('online',()=>refresh());
 let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;render()}});
