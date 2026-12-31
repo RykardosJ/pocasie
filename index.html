@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Rosnička</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Predpoveď počasia z modelov ECMWF IFS, ECMWF AIFS a ICON.">
+<meta name="theme-color" content="#131416">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rosnička">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Baloo;src:url(baloo-latin-ext.woff2);font-weight:400 800;unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:Baloo;src:url(baloo-latin.woff2);font-weight:400 800;unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2212}
+@font-face{font-family:Figtree;src:url(figtree-latin-ext.woff2);font-weight:300 900;unicode-range:U+0100-02BA,U+1E00-1EFF,U+20A0-20C0}
+@font-face{font-family:Figtree;src:url(figtree-latin.woff2);font-weight:300 900;unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2212}
+:root{color-scheme:dark;--bg:#131416;--card:#1d1e21;--line:#303237;--ink:#f4f4f2;--dim:#a9acb2;--frog:#8fd14a;--rain:#7fbdf2;--eu:#3987e5;--ifs:#d95926;--ai:#199e70;--ald:#c98500;--d2:#d55181}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--frog);outline-offset:2px;border-radius:8px}
+h2{font:700 21px/1.2 Baloo,sans-serif;margin:0 0 10px}
+[hidden]{display:none!important}
+.wrap{max-width:620px;margin:auto;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+
+#hero{position:relative;overflow:hidden;height:calc(430px + env(safe-area-inset-top));background:linear-gradient(var(--s1),var(--s2))}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+.top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:calc(env(safe-area-inset-top) + 8px)}
+#place{display:flex;align-items:center;gap:6px;min-height:44px;font:700 22px/1.1 Baloo,sans-serif;text-align:left}
+#place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#place svg{flex:none}
+.round{width:44px;height:44px;flex:none;display:grid;place-items:center}
+.now{position:relative;width:58%;padding-top:14px}
+#temp{font:700 88px/.95 Baloo,sans-serif;letter-spacing:-3px;margin-left:-3px}
+#cond{font-weight:700;font-size:20px;line-height:1.2}
+#feel{margin-top:4px}
+#frogsay{position:absolute;left:0;right:0;bottom:22px}
+#frogsay p{margin:0;width:56%;font-weight:600;line-height:1.3}
+.fall{animation:fall 1s linear infinite}
+.fall.snow{animation-duration:7s}
+@keyframes fall{to{transform:translate(var(--dx),120px)}}
+@media(prefers-reduced-motion:reduce){.fall{animation:none}}
+
+#status{margin:14px 0 0;color:var(--dim);font-size:14px}
+#status.bad{color:#ffc27a}
+section{margin-top:26px}
+.hours{display:flex;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
+.hours::-webkit-scrollbar{display:none}
+.hr{flex:0 0 58px;text-align:center;font-size:14px}
+.hr b{display:block;font-size:18px;font-weight:700}
+.hr .t{color:var(--dim)}
+.hr .r{color:var(--rain);font-size:13px;min-height:19px}
+.hr svg,.day svg.w{width:34px;height:34px;display:block;margin:4px auto}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:0}
+.facts dt{color:var(--dim);font-size:14px}.facts dd{margin:0;font-weight:700;font-size:17px}
+
+.day{display:grid;grid-template-columns:62px 36px 54px minmax(0,1fr) 30px;align-items:center;gap:8px;width:100%;min-height:54px;text-align:left;border-top:1px solid var(--line)}
+.day b{font-weight:700;line-height:1.1}
+.day small{display:block;color:var(--dim);font-size:13px;font-weight:500}
+.day .r{color:var(--rain);font-size:13px;line-height:1.2}
+.rng{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:6px;align-items:center;font-weight:700}
+.rng i{font-style:normal;color:var(--dim);text-align:right}
+.bar{height:6px;border-radius:3px;background:var(--line);position:relative}
+.bar u{position:absolute;top:0;bottom:0;border-radius:3px;background:#e9b949}
+.agree{display:flex;gap:3px;justify-content:flex-end;align-items:flex-end}
+.agree i{width:6px;border-radius:2px;background:var(--line)}
+.agree i:nth-child(1){height:7px}.agree i:nth-child(2){height:12px}.agree i:nth-child(3){height:17px}
+.agree i.on{background:var(--frog)}
+.det{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.det p{margin:0 0 10px}
+.det table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.det th{font-weight:500;color:var(--dim);text-align:right;padding:4px 0}
+.det th:first-child,.det td:first-child{text-align:left}
+.det td{text-align:right;padding:7px 0;border-top:1px solid var(--line);font-weight:600}
+.key{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.plot{position:relative;margin-top:14px;touch-action:pan-y}
+.plot svg{display:block;width:100%;height:150px}
+.plot text{fill:var(--dim);font-size:13px}
+.tip{min-height:42px;font-size:14px;color:var(--dim);margin-top:6px}
+.tip b{color:var(--ink)}
+.tip span{white-space:nowrap;margin-right:12px}
+.rb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;font-size:13px;color:var(--dim);text-align:center}
+.rb span{display:flex;align-items:flex-end;height:54px;background:var(--card);border-radius:6px;overflow:hidden;margin-bottom:4px}
+.rb i{width:100%;background:var(--rain)}
+.hint{color:var(--dim);font-size:14px;margin:0 0 10px}
+footer{color:var(--dim);font-size:13px;padding:26px 0 calc(30px + env(safe-area-inset-bottom))}
+a{color:var(--frog)}
+
+dialog{border:0;padding:0;color:var(--ink);background:var(--card);width:100%;max-width:620px;max-height:88dvh;margin:auto auto 0;border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#000a}
+.sheet{padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sheet h2{margin:0;font-size:24px}
+.sheet h3{font:700 17px/1.3 Figtree,sans-serif;margin:18px 0 2px}
+.sheet p{margin:0}
+#q{width:100%;min-height:48px;border-radius:12px;border:1px solid #50535a;background:var(--bg);color:var(--ink);font:inherit;padding:0 14px}
+.row{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.row>button:first-child{flex:1;text-align:left;padding:10px 0;min-height:52px}
+.row small{display:block;color:var(--dim)}
+.row .sel{color:var(--frog)}
+.del{min-width:64px;min-height:44px;color:var(--dim);font-size:14px;text-align:right}
+.main{display:block;width:100%;min-height:50px;border-radius:14px;background:var(--frog);color:#16210a;font-weight:700;margin:12px 0}
+#msg{color:#ffc27a;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="hero">
+  <svg id="scene" viewBox="0 0 390 430" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg>
+  <div class="wrap" style="height:100%;position:relative">
+    <div class="top">
+      <button id="place" aria-haspopup="dialog"><span>Rosnička</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5l5 5 5-5"/></svg></button>
+      <button id="info" class="round" aria-label="O predpovedi"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="13" cy="13" r="10.5"/><path d="M13 12v6M13 8v.1"/></svg></button>
+    </div>
+    <div class="now"><div id="temp"></div><div id="cond"></div><div id="feel"></div></div>
+    <div id="frogsay" class="wrap"><p></p></div>
+  </div>
+</div>
+<main class="wrap">
+  <p id="status" role="status"></p>
+  <div id="out"></div>
+  <footer>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD a ECMWF. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>.</footer>
+</main>
+
+<dialog id="dPlaces" aria-labelledby="hp"><div class="sheet">
+  <header><h2 id="hp">Miesta</h2><button class="round" data-close aria-label="Zavrieť">✕</button></header>
+  <input id="q" type="search" placeholder="Hľadať obec alebo mesto" aria-label="Hľadať obec alebo mesto" autocomplete="off" autocorrect="off" enterkeyhint="search">
+  <button class="main" id="geo">Použiť moju polohu</button>
+  <p id="msg" role="status" hidden></p>
+  <div id="list"></div>
+</div></dialog>
+
+<dialog id="dInfo" aria-labelledby="hi"><div class="sheet">
+  <header><h2 id="hi">Odkiaľ je predpoveď</h2><button class="round" data-close aria-label="Zavrieť">✕</button></header>
+  <h3>Päť modelov naraz</h3><p>Appka spája český ALADIN (2 km, na 3 dni), nemecké ICON-D2 (2 km, na 2 dni, len západ Slovenska) a ICON-EU (7 km, na 5 dní) a európske ECMWF IFS (9 km) a AIFS (umelá inteligencia) na 10 dní.</p>
+  <h3>Učenie z meraní</h3><p>Pre najbližšie stanice SHMÚ porovná predpovede teploty za posledných 30 dní so skutočným meraním. Kto sa mýlil menej, má väčšiu váhu. Najbližšie hodiny opraví aj podľa toho, čo stanica namerala práve teraz. Mimo Slovenska majú modely rovnakú váhu.</p>
+  <h3>Dážď</h3><p>Percentá sú priemer šancí, ktoré udávajú modely. Rozpätie v mm ukazuje najsuchší a najmokrejší model. Najbližšiu hodinu odhaduje radar: appka zistí, kam sa zrážky posúvajú. Búrky vznikajú rýchlo a radar ich vopred nevidí.</p>
+  <h3>Zhoda modelov</h3><p>Tri paličky: modely sa takmer zhodujú. Dve: menšie rozdiely. Jedna: predpoveď ber s rezervou, buď sa líšia teploty, alebo jeden model čaká dážď a druhý nie.</p>
+  <h3>Rosnička</h3><p>Čím krajších je najbližších 12 hodín, tým vyššie na rebríku sedí.</p>
+  <h3>Výstrahy</h3><p>Appka nezobrazuje úradné výstrahy. Pri búrkach a na horách sleduj aj SHMÚ.</p>
+  <h3>Súkromie</h3><p>Miesta sa ukladajú len v tomto telefóne. Súradnice miesta sa posielajú službám Open-Meteo a RainViewer, hľadaný text službe Open-Meteo.</p>
+</div></dialog>
+
+<script src="calc.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), H=36e5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ok=v=>typeof v==='number'&&isFinite(v);
+const mean=a=>{a=a.filter(ok);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+const deg=v=>ok(v)?String(Math.round(v)||0).replace('-','−')+'°':'–';
+const num=(v,d=1)=>ok(v)?v.toFixed(d).replace('.',','):'–';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+
+const M={ald:'chmi_aladin_central_europe_2km',d2:'dwd_icon_d2',eu:'dwd_icon_eu',ifs:'ecmwf_ifs',ai:'ecmwf_aifs025_single'}, MS=Object.keys(M);
+const NM={ald:'ALADIN',d2:'ICON-D2',eu:'ICON-EU',ifs:'ECMWF IFS',ai:'ECMWF AIFS'};
+const VARS='temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,is_day';
+let S=load('rosnicka',{places:[],cur:null}), P=null, open=null, seq=0, lastTry=0;
+
+/* ---------- výpočet predpovede ---------- */
+function build(raw,cal){
+  const tz=raw.timezone||'Europe/Bratislava', h=raw.hourly, ts=h.time, t=ts.map(x=>x*1000);
+  const kf=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}), hf=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'});
+  const key=x=>kf.format(x), hour=x=>+hf.format(x);
+  const col=(v,m)=>h[v+'_'+M[m]]||[];
+  const dk=t.map(key), dkp=t.map(x=>key(x-1));       // zrážky sú súčet za predošlú hodinu
+  const series=v=>{const o={};for(const m of MS){const c=col(v,m);if(c.some(ok))o[m]=t.map((_,i)=>c[i]??null)}return o};
+  const T=series('temperature_2m'),R=series('precipitation'),W=series('wind_speed_10m'),now=Date.now()/1000;
+  const avg=o=>t.map((_,i)=>mean(MS.map(m=>o[m]?.[i])));
+  const pick=v=>t.map((_,i)=>{for(const m of['d2','eu','ifs','ald'])if(ok(col(v,m)[i]))return col(v,m)[i];return null});
+  const B=K.blend(ts,T,cal?.A,cal?.B,now);let temp=B.val;
+  if(cal?.res&&now-cal.res.at<9000)temp=K.nudge(ts,temp,cal.res.v,cal.res.at,cal.res.eq);
+  const f={tz,t,dk,hour,T,R,temp,w:B.w,rain:avg(R),wind:avg(W),gust:avg(series('wind_gusts_10m')),prob:avg(series('precipitation_probability')),day:pick('is_day'),hum:pick('relative_humidity_2m')};
+  f.code=pick('weather_code').map((c,i)=>{const p=f.prob[i],r=f.rain[i];
+    if(c>=51&&c<95&&ok(p)&&p<25&&r<.1)return 3;
+    if(c<51&&p>=60&&r>=.2)return f.temp[i]<.8?71:61;
+    return c});
+  // pocitová teplota: rozdiel oproti skutočnej z modelu, pripočítaný k predpovedi
+  f.feel=t.map((_,i)=>{const d=mean(MS.map(m=>{const a=col('apparent_temperature',m)[i],b=col('temperature_2m',m)[i];return ok(a)&&ok(b)?a-b:null}));return ok(f.temp[i])&&d!==null?f.temp[i]+d:null});
+  const dd=raw.daily||{}, sun=v=>{const k=Object.keys(dd).find(k=>k.startsWith(v)&&dd[k]?.some(ok));const o={};(k?dd[k]:[]).forEach(x=>{if(x)o[key(x*1000)]=x*1000});return o};
+  f.rise=sun('sunrise');f.set=sun('sunset');
+  f.days=[...new Set(dk)].map(k=>{
+    const I=[],J=[];dk.forEach((d,i)=>{if(d===k)I.push(i)});dkp.forEach((d,i)=>{if(d===k)J.push(i)});
+    if(I.length<20||I.filter(i=>ok(f.temp[i])).length<20)return null;
+    const mm=(a,x)=>{const v=x.map(i=>a[i]).filter(ok);return v.length>=I.length*.9?[Math.min(...v),Math.max(...v)]:null};
+    const sum=(a,x)=>{const v=x.map(i=>a[i]).filter(ok);return v.length>=x.length*.9?v.reduce((p,q)=>p+q,0):null};
+    const mod=MS.filter(m=>T[m]).map(m=>({m,r:mm(T[m],I),p:R[m]?sum(R[m],J):null,w:W[m]?mm(W[m],I)?.[1]??null:null,g:B.w(m,I[12])}));
+    const use=mod.filter(x=>x.r), [min,max]=mm(f.temp,I)||[null,null];
+    let agree=null;
+    if(use.length>1){
+      const G=use.reduce((a,x)=>a+x.g,0),sd=j=>{const m=use.reduce((a,x)=>a+x.g*x.r[j],0)/G;return Math.sqrt(use.reduce((a,x)=>a+x.g*(x.r[j]-m)**2,0)/G)},d=2*Math.max(sd(0),sd(1));
+      const ps=use.map(x=>x.p).filter(ok), wet=ps.length>1&&Math.min(...ps)<.5&&Math.max(...ps)>=3;
+      agree=Math.max(1,(d<=1.5?3:d<=3.5?2:1)-(wet?1:0));
+    }
+    const p=J.map(i=>f.rain[i]).filter(ok).reduce((a,b)=>a+b,0), pr=J.map(i=>f.prob[i]).filter(ok);
+    const all=mod.map(x=>x.p).filter(ok);
+    return {k,I,min,max,rain:p,lo:all.length?Math.min(...all):null,hi:all.length?Math.max(...all):null,prob:pr.length?Math.max(...pr):null,code:summary(f,I.filter(i=>{const x=hour(t[i]);return x>=7&&x<=20}),p),mod,agree,noon:t[I[12]]};
+  }).filter(Boolean);
+  return f;
+}
+function summary(f,I,rain){
+  const c=I.map(i=>f.code[i]).filter(ok); if(!c.length)return null;
+  const wet=c.filter(x=>x>=51);
+  if(wet.some(x=>x>=95))return 95;
+  if(wet.length&&(rain>=1||wet.length>=4)){const n={};wet.forEach(x=>n[x]=(n[x]||0)+1);return +Object.keys(n).sort((a,b)=>n[b]-n[a]||b-a)[0]}
+  if(c.filter(x=>x===45||x===48).length>c.length/2)return 45;
+  return Math.round(mean(c.map(x=>x<=3?x:3)));
+}
+const kind=c=>!ok(c)?'cloud':c<=1?'sun':c===2?'part':c===3?'cloud':c<=48?'fog':c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':'rain';
+const WORD={0:'Jasno',1:'Prevažne jasno',2:'Polooblačno',3:'Zamračené',45:'Hmla',48:'Mrznúca hmla',51:'Slabé mrholenie',53:'Mrholenie',55:'Husté mrholenie',56:'Mrznúce mrholenie',57:'Mrznúce mrholenie',61:'Slabý dážď',63:'Dážď',65:'Silný dážď',66:'Mrznúci dážď',67:'Silný mrznúci dážď',71:'Slabé sneženie',73:'Sneženie',75:'Husté sneženie',77:'Snehové zrná',80:'Slabé prehánky',81:'Prehánky',82:'Prudké prehánky',85:'Snehové prehánky',86:'Silné snehové prehánky',95:'Búrky',96:'Búrky s krúpami',99:'Silné búrky s krúpami'};
+
+/* ---------- ikony a scéna ---------- */
+const CL='M10 25a6 6 0 0 1 .8-12A8 8 0 0 1 26 14.6 5.3 5.3 0 0 1 25.500 25z';
+function wicon(c,day=1){
+  const k=kind(c), orb=(x,y,r)=>day?`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd257"/>`:`<path transform="translate(${x-r} ${y-r}) scale(${r/8})" d="M11 0a8 8 0 1 0 5 11A7 7 0 0 1 11 0z" fill="#e8e6cf"/>`;
+  const cloud=(f,y=0)=>`<path d="${CL}" transform="translate(0 ${y})" fill="${f}"/>`;
+  const lab=WORD[c]||'Neznáme';let b;
+  if(k==='sun')b=orb(17,17,9);
+  else if(k==='part')b=orb(22,11,7)+cloud('#d5d9df',2);
+  else if(k==='cloud')b=cloud('#aeb4bd',-1);
+  else if(k==='fog')b=cloud('#aeb4bd',-5)+'<path d="M7 24h20M10 29h15" stroke="#aeb4bd" stroke-width="2.4" stroke-linecap="round"/>';
+  else if(k==='snow')b=cloud('#aeb4bd',-5)+'<g fill="#fff"><circle cx="11" cy="25" r="2"/><circle cx="18" cy="29" r="2"/><circle cx="24" cy="24" r="2"/></g>';
+  else if(k==='storm')b=cloud('#8d939d',-5)+'<path d="M18 19l-5 7h4l-2 7 7-9h-4l2-5z" fill="#ffd257"/>';
+  else b=cloud('#aeb4bd',-5)+'<path d="M12 24l-2 5M18 24l-2 5M24 24l-2 5" stroke="#7fbdf2" stroke-width="2.6" stroke-linecap="round"/>';
+  return `<svg class="w" viewBox="0 0 34 34" role="img" aria-label="${lab}">${b}</svg>`;
+}
+const SKY={day:{sun:['#1767ab','#5aa9d8'],part:['#2a6799','#6d9fc0'],cloud:['#45596b','#74868f'],fog:['#565f66','#858c8e'],rain:['#2c4256','#536d7c'],snow:['#4a5f77','#8396a8'],storm:['#262b40','#4d5068']},
+night:{sun:['#0c1733','#27406b'],part:['#111b34','#2c3f60'],cloud:['#1c2430','#384450'],fog:['#262b30','#4a5054'],rain:['#141e2b','#2c3e4d'],snow:['#1c2739','#43536a'],storm:['#12131f','#2f2f45']}};
+function scene(c,day,rung){
+  const k=kind(c),[a,b]=SKY[day?'day':'night'][k];
+  $('#hero').style.setProperty('--s1',a);$('#hero').style.setProperty('--s2',b);
+  let s='';
+  if(!day&&(k==='sun'||k==='part'))s+=[[30,70],[96,48],[190,82],[228,40],[60,200],[180,190],[352,60],[372,150],[140,120]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.3:2}" fill="#fff" opacity=".75"/>`).join('');
+  if(k==='sun'||k==='part')s+=day?'<circle cx="236" cy="124" r="62" fill="#fff" opacity=".1"/><circle cx="236" cy="124" r="40" fill="#ffd257"/><path d="M236 84a40 40 0 0 1 0 80 48 48 0 0 0 0-80z" fill="#f5b93a"/>':'<path d="M242 84a40 40 0 1 0 32 58 36 36 0 0 1-32-58z" fill="#efecd2"/>';
+  const cl=(x,y,z,f,g)=>`<g transform="translate(${x} ${y}) scale(${z})"><path d="M22 60a22 22 0 0 1 4-43A32 32 0 0 1 86 20 20 20 0 0 1 90 60z" fill="${f}"/><path d="M22 60a22 22 0 0 1-20-14c26 8 70 6 106-10A20 20 0 0 1 90 60z" fill="${g}"/></g>`;
+  if(k==='part')s+=day?cl(170,120,1,'#eef4f8','#c5d6e2'):cl(170,120,1,'#55647e','#435169');
+  if(['cloud','rain','snow','storm'].includes(k)){const [f,g]=day?(k==='storm'?['#6b6e84','#54576d']:['#a6b2ba','#8d9aa4']):['#4c5763','#3c4651'];s+=cl(245,48,1.5,g,g)+cl(150,92,1.15,f,g)}
+  if(k==='storm')s+='<path d="M226 158l-24 40h17l-10 36 34-48h-18l15-28z" fill="#ffd257"/>';
+  if(k==='rain'||k==='storm'){let d='';for(let y=-120;y<430;y+=60)for(let x=-10;x<440;x+=34)d+=`M${x+(y/60%2)*17} ${y}l-5 17`;s+=`<g class="fall" style="--dx:-35px"><path d="${d}" stroke="#bcdcf3" stroke-width="2" stroke-linecap="round" opacity=".45"/></g>`}
+  if(k==='snow'){let d='';for(let y=-120;y<430;y+=60)for(let x=0;x<420;x+=44)d+=`<circle cx="${x+(y/60%2)*20}" cy="${y+x%7*4}" r="${2+x%3}"/>`;s+=`<g class="fall snow" style="--dx:0px" fill="#fff" opacity=".75">${d}</g>`}
+  if(k==='fog')s+='<g fill="#fff" opacity=".13"><rect x="-20" y="150" width="300" height="26" rx="13"/><rect x="120" y="205" width="320" height="30" rx="15"/><rect x="-40" y="262" width="330" height="26" rx="13"/></g>';
+  const snow=k==='snow', g=day?['#3f6f64','#2b4c45']:['#1f3a3b','#182b2d'];
+  s+=`<path d="M0 330c60-46 120-40 180-8s130 20 210-34v142H0z" fill="${snow?(day?'#c8d5e0':'#596a80'):g[0]}"/><path d="M0 372c90-34 170-20 240-6s110 6 150-12v76H0z" fill="${snow?(day?'#93a4b5':'#3d4b5e'):g[1]}"/><path d="M0 408c120-22 270-18 390-2v24H0z" fill="#131416"/>`;
+  // rebrík: 5 priečok, žabka sedí na priečke `rung` (0 dole, 4 hore)
+  const Y=r=>382-r*58;
+  s+='<g stroke-linecap="round"><path d="M290 412L304 106M362 412L348 106" stroke="#6e4523" stroke-width="11"/><path d="M288 412L302 106M360 412L346 106" stroke="#b97b41" stroke-width="7"/>';
+  for(let r=0;r<5;r++){const e=(412-Y(r))/306*14;s+=`<path d="M${289+e} ${Y(r)+3}H${361-e}" stroke="#6e4523" stroke-width="10"/><path d="M${289+e} ${Y(r)}H${361-e}" stroke="#cf9355" stroke-width="7"/>`}
+  s+='</g>';
+  s+=`<g transform="translate(325 ${Y(rung)-1})">
+  <path d="M-23-12c-14 2-16 12-9 14h18zM23-12c14 2 16 12 9 14h-18z" fill="#4f8f22"/>
+  <ellipse cy="-21" rx="25" ry="22" fill="#79bf35"/><path d="M4-43a25 22 0 0 1-2 44c14-8 19-26-2-44z" fill="#5fa328"/>
+  <ellipse cy="-14" rx="15" ry="14" fill="#e3f0b4"/>
+  <path d="M-13-20c-4 8-5 14-4 20M13-20c4 8 5 14 4 20" stroke="#5fa328" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <g fill="#8fd14a"><circle cx="-21" cy="1" r="3.500"/><circle cx="-15" cy="2.500" r="3.500"/><circle cx="21" cy="1" r="3.500"/><circle cx="15" cy="2.500" r="3.500"/></g>
+  <ellipse cy="-45" rx="29" ry="19" fill="#8fd14a"/><path d="M29-45a29 19 0 0 1-55 8c18 8 42 4 55-8z" fill="#74b832"/>
+  <circle cx="-16" cy="-61" r="11" fill="#8fd14a"/><circle cx="16" cy="-61" r="11" fill="#8fd14a"/>
+  <circle cx="-16" cy="-62" r="7.500" fill="#fff8dc"/><circle cx="16" cy="-62" r="7.500" fill="#fff8dc"/>
+  <circle cx="-15" cy="-62" r="4" fill="#17200c"/><circle cx="15" cy="-62" r="4" fill="#17200c"/><circle cx="-13.500" cy="-63.500" r="1.400" fill="#fff"/><circle cx="16.500" cy="-63.500" r="1.400" fill="#fff"/>
+  <path d="${rung>=2?'M-14-42q14 11 28 0':'M-12-38q12-6 24 0'}" stroke="#2f5a12" stroke-width="2.600" fill="none" stroke-linecap="round"/>
+  <circle cx="-21" cy="-44" r="3.500" fill="#f2a28d" opacity=".7"/><circle cx="21" cy="-44" r="3.500" fill="#f2a28d" opacity=".7"/></g>`;
+  $('#scene').innerHTML=s;
+}
+const SAY=['Sedím dole. Počasie sa pokazí alebo je už zlé.','Som nízko. Počítaj s nepríjemným počasím.','Som v strede. Nič zlé, ale slnko veľmi nečakaj.','Som vysoko. Bude celkom pekne.','Som úplne hore. Bude krásne.'];
+function rungOf(f,i){
+  const I=[];for(let j=i;j<Math.min(i+12,f.t.length);j++)I.push(j);
+  const r=I.slice(1).map(j=>f.rain[j]).filter(ok).reduce((a,b)=>a+b,0),c=summary(f,I,r),k=kind(c),g=Math.max(0,...I.map(j=>f.gust[j]).filter(ok));
+  let v={sun:4,part:3,cloud:2,fog:1,rain:r>=5?0:1,snow:r>=5?0:1,storm:0}[k];
+  if(g>=75)v=0;else if(g>=55)v=Math.min(v,1);
+  return v;
+}
+
+/* ---------- vykreslenie ---------- */
+const place=()=>S.places.find(p=>p.id===S.cur);
+const time=(x,tz)=>x?new Intl.DateTimeFormat('sk',{timeZone:tz,hour:'numeric',minute:'2-digit'}).format(x):'–';
+const bars=a=>`<span class="agree" role="img" aria-label="Zhoda modelov: ${['neznáma','nízka','stredná','vysoká'][a||0]}">${[1,2,3].map(x=>`<i class="${a>=x?'on':''}"></i>`).join('')}</span>`;
+function render(){
+  const p=place();$('#place span').textContent=p?p.n:'Rosnička';
+  const c=p&&load('rosnicka-'+p.id,null);P=null;
+  if(c)try{P=build(c.raw,load('rosnicka-cal-'+p.id,null))}catch(e){console.error(e)}
+  const last=P&&P.t[P.t.length-1];
+  if(!P||!P.days.length||Date.now()>last){
+    P=null;scene(1,1,4);$('#temp').textContent='';$('#cond').textContent=p?'Čakám na predpoveď':'Kde ťa zaujíma počasie?';$('#feel').textContent='';$('#frogsay p').textContent='';
+    $('#out').innerHTML=p?'':'<button class="main" data-places>Vybrať miesto</button>';return}
+  const f=P,now=Date.now();let i=0;while(i<f.t.length-2&&f.t[i+1]<=now)i++;
+  const w=Math.min(1,Math.max(0,(now-f.t[i])/H)),ip=a=>ok(a[i])&&ok(a[i+1])?a[i]*(1-w)+a[i+1]*w:a[i],near=w>.5?i+1:i;
+  const today=f.days.find(d=>d.k===f.dk[i]),rung=rungOf(f,i);
+  scene(f.code[near],f.day[near]??1,rung);
+  $('#temp').textContent=deg(ip(f.temp));$('#cond').textContent=WORD[f.code[near]]||'';
+  $('#feel').textContent=today?`Dnes ${deg(today.min)} až ${deg(today.max)}`:'';$('#frogsay p').textContent=SAY[rung];
+  let hrs='';for(let j=i;j<Math.min(i+25,f.t.length-1);j++)hrs+=`<div class="hr"><div class="t">${j===i?'Teraz':f.hour(f.t[j])+':00'}</div>${wicon(f.code[j],f.day[j]??1)}<b>${deg(j===i?ip(f.temp):f.temp[j])}</b><div class="r">${f.prob[j+1]>=10?Math.round(f.prob[j+1]/5)*5+' %':''}${f.rain[j+1]>=.1?'<br>'+num(f.rain[j+1])+' mm':''}</div></div>`;
+  const D=f.days.filter(d=>d.k>=f.dk[i]),lo=Math.min(...D.map(d=>d.min)),hi=Math.max(...D.map(d=>d.max)),sp=hi-lo||1;
+  const dn=(d,j)=>d.k===f.dk[i]?'Dnes':new Intl.DateTimeFormat('sk',{timeZone:f.tz,weekday:'short'}).format(d.noon).replace(/^./,x=>x.toUpperCase());
+  const dt=d=>new Intl.DateTimeFormat('sk',{timeZone:f.tz,day:'numeric',month:'numeric'}).format(d.noon);
+  $('#out').innerHTML=`<div id="radar"></div><section><h2>Po hodinách</h2><div class="hours" tabindex="0" role="group" aria-label="Najbližších 24 hodín">${hrs}</div></section>
+  <section><h2>Práve teraz</h2><dl class="facts">${[['Pocitovo',deg(ip(f.feel))],['Vietor',num(ip(f.wind),0)+' km/h'],['Nárazy',num(f.gust[near],0)+' km/h'],['Vlhkosť',num(ip(f.hum),0)+' %'],['Východ slnka',time(f.rise[f.dk[i]],f.tz)],['Západ slnka',time(f.set[f.dk[i]],f.tz)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${station(p)}</section>
+  <section><h2>Ďalšie dni</h2><p class="hint">Pri daždi vidíš šancu a rozpätie modelov. Paličky vpravo ukazujú, ako sa modely zhodujú. Ťuknutím na deň ich porovnáš.</p>${D.map((d,j)=>`<button class="day" id="d${d.k}" data-day="${d.k}" aria-expanded="${open===d.k}"><b>${dn(d,j)}<small>${dt(d)}</small></b>${wicon(d.code)}<span class="r">${d.hi>=.5?`${ok(d.prob)?Math.round(d.prob/5)*5+' %<br>':''}${Math.round(d.lo)===Math.round(d.hi)?Math.max(1,Math.round(d.hi)):Math.round(d.lo)+'–'+Math.round(d.hi)} mm`:''}</span><span class="rng"><i>${deg(d.min)}</i><span class="bar"><u style="left:${(d.min-lo)/sp*100}%;right:${(hi-d.max)/sp*100}%"></u></span><span>${deg(d.max)}</span></span>${bars(d.agree)}</button>${open===d.k?detail(f,d):''}`).join('')}</section>`;
+  if(open)plot(f,D.find(d=>d.k===open));
+  radarCard();
+}
+function station(p){
+  const c=load('rosnicka-cal-'+p.id,null);if(!c?.st?.length)return'';
+  const best=Object.entries(c.A).sort((a,b)=>a[1].e-b[1].e)[0],r=c.res;
+  return `<p class="hint" style="margin:14px 0 0">${r?`Stanica ${esc(r.n)} (${Math.round(r.km)} km) o ${time(r.at*1000,P.tz)} namerala ${num(r.t)} °C. `:''}${best?`Teplotu tu za posledné týždne najlepšie trafil ${NM[best[0]]}, preto má najväčšiu váhu.`:''}</p>`;
+}
+const COL=Object.fromEntries(MS.map(m=>[m,`var(--${m})`])),nm=(f,m)=>NM[m];
+function detail(f,d){
+  const a=d.agree?['','Modely sa rozchádzajú, ber to s rezervou.','Modely sa zhodujú približne.','Modely sa dobre zhodujú.'][d.agree]:'Na porovnanie je dostupný len jeden model.';
+  const G=d.mod.filter(x=>x.r).reduce((s,x)=>s+x.g,0);
+  return `<div class="det"><p>${a}</p><table><thead><tr><th>Model</th><th>Min</th><th>Max</th><th>Zrážky</th><th>Vietor</th><th>Váha</th></tr></thead><tbody>${d.mod.filter(x=>x.r).map(x=>`<tr><td><span class="key" style="background:${COL[x.m]}"></span>${nm(f,x.m)}</td><td>${deg(x.r[0])}</td><td>${deg(x.r[1])}</td><td>${num(x.p)}</td><td>${num(x.w,0)}</td><td>${Math.round(x.g/G*100)} %</td></tr>`).join('')}</tbody></table><p class="hint" style="margin:6px 0 0">Zrážky v mm, vietor v km/h. Váha platí pre teplotu.</p><div class="plot"><svg role="img" aria-label="Priebeh teploty podľa modelov"></svg></div><div class="tip"></div></div>`;
+}
+function plot(f,d){
+  const el=$('.plot');if(!el||!d)return;const svg=el.firstChild,w=svg.clientWidth,h=150,L=34,Rr=8,I=d.I,ms=d.mod.filter(x=>I.some(i=>ok(f.T[x.m][i]))).map(x=>x.m);
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const v=ms.flatMap(m=>I.map(i=>f.T[m][i])).filter(ok);let lo=Math.floor(Math.min(...v)),hi=Math.ceil(Math.max(...v));if(hi-lo<4){hi=lo+4}
+  const X=j=>L+j/(I.length-1)*(w-L-Rr),Y=t=>12+(hi-t)/(hi-lo)*(h-40);
+  const path=m=>{let s='',pen=0;I.forEach((i,j)=>{const y=f.T[m][i];if(!ok(y)){pen=0;return}s+=(pen?'L':'M')+X(j).toFixed(1)+' '+Y(y).toFixed(1);pen=1});return s};
+  svg.innerHTML=[hi,(hi+lo)/2,lo].map(t=>`<path d="M${L} ${Y(t)}H${w-Rr}" stroke="var(--line)"/>${Number.isInteger(t)?`<text x="0" y="${Y(t)+4}">${deg(t)}</text>`:''}`).join('')+[0,6,12,18].map(j=>`<text x="${X(j)}" y="${h-4}" text-anchor="${j?'middle':'start'}">${f.hour(f.t[I[j]])}:00</text>`).join('')+ms.map(m=>`<path d="${path(m)}" fill="none" stroke="${COL[m]}" stroke-width="2" stroke-linejoin="round"/>`).join('')+'<g class="x"></g>';
+  const show=j=>{const i=I[j];svg.querySelector('.x').innerHTML=`<path d="M${X(j)} 8V${h-24}" stroke="#a9acb2"/>`+ms.filter(m=>ok(f.T[m][i])).map(m=>`<circle cx="${X(j)}" cy="${Y(f.T[m][i])}" r="4.500" fill="${COL[m]}" stroke="var(--card)" stroke-width="2"/>`).join('');
+    $('.tip').innerHTML=`<b>${f.hour(f.t[i])}:00</b> `+ms.filter(m=>ok(f.T[m][i])).map(m=>`<span><i class="key" style="background:${COL[m]}"></i>${nm(f,m)} <b>${num(f.T[m][i])}°</b></span>`).join(' ')};
+  const mv=e=>{const r=svg.getBoundingClientRect();show(Math.max(0,Math.min(I.length-1,Math.round((e.clientX-r.left-L)/(w-L-Rr)*(I.length-1)))))};
+  el.onpointerdown=mv;el.onpointermove=mv;show(Math.min(14,I.length-1));
+}
+
+/* ---------- sťahovanie ---------- */
+async function get(url){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch(url,{signal:c.signal}),j=await r.json().catch(()=>null);if(!r.ok||!j||j.error)throw Error(j?.reason||'HTTP '+r.status);return j}finally{clearTimeout(t)}
+}
+const locate=()=>new Promise((y,n)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>y(p.coords),n,{timeout:12000,maximumAge:6e5}):n({code:2}));
+function status(t,bad){$('#status').textContent=t;$('#status').className=bad?'bad':''}
+function stamp(p){const c=load('rosnicka-'+p.id,null);return c?`Aktualizované ${new Date(c.at).toDateString()===new Date().toDateString()?'o':new Intl.DateTimeFormat('sk',{day:'numeric',month:'numeric'}).format(c.at)+' o'} ${time(c.at)}`:''}
+async function refresh(force){
+  const p=place();if(!p){status('');return}
+  const c=load('rosnicka-'+p.id,null);
+  if(!force&&c&&Date.now()-c.at<15*6e4){status(stamp(p));calibrate(p,c.raw).then(y=>{if(y&&place()===p)render()});radar(p);return}
+  const me=++seq;lastTry=Date.now();status('Sťahujem predpoveď…');
+  if(p.id==='geo')try{const g=await locate();p.lat=+g.latitude.toFixed(3);p.lon=+g.longitude.toFixed(3);save('rosnicka',S)}catch{}
+  if(me!==seq)return;
+  try{
+    const raw=await get(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&hourly=${VARS}&daily=sunrise,sunset&models=${Object.values(M)}&forecast_days=10&timezone=auto&timeformat=unixtime`);
+    if(!build(raw).days.length)throw Error('prázdna odpoveď');
+    save('rosnicka-'+p.id,{at:Date.now(),raw});
+    if(me!==seq)return;render();status(stamp(p));calibrate(p,raw).then(y=>{if(y&&place()===p)render()});radar(p);
+  }catch(e){console.error(e);if(me===seq)status((navigator.onLine===false?'Si bez internetu. ':'Predpoveď sa nepodarilo stiahnuť. ')+(c?stamp(p)+'.':'Skús to o chvíľu znova.'),1)}
+}
+
+/* ---------- učenie z meraní ---------- */
+let idx=null;
+async function calibrate(p,raw){
+  try{
+    if(!idx||Date.now()-idx.got>10*6e4){const j=await get('data/stanice.json');idx={got:Date.now(),s:j.s.map(([id,n,lat,lon,el,at,v])=>({id,n,lat,lon,el,at,v}))}}
+    const st=K.near({lat:p.lat,lon:p.lon,el:raw.elevation},idx.s);if(!st.length)return false;
+    const done=[];
+    for(const s of st)try{done.push({s,c:await learnStation(s)})}catch(e){console.error(e)}
+    if(!done.length)return false;
+    const A=K.merge(done.map(({s,c})=>({eq:s.eq,L:c.A}))),B=K.merge(done.map(({s,c})=>({eq:s.eq,L:c.B})));
+    let res=null;const now=Date.now()/1000,d=done.find(({s})=>ok(s.v)&&now-s.at<9000);
+    if(d){ // odchýlka: meranie mínus predpoveď pre samotnú stanicu
+      const {s,c}=d,v=K.blend(c.t,c.F,A,B,s.at).val,i=c.t.findIndex((x,i)=>x<=s.at&&c.t[i+1]>s.at);
+      if(i>=0&&ok(v[i])&&ok(v[i+1])){const w=(s.at-c.t[i])/3600;res={v:Math.max(-8,Math.min(8,s.v-v[i]*(1-w)-v[i+1]*w)),at:s.at,eq:s.eq,n:s.n,km:s.km,t:s.v}}}
+    save('rosnicka-cal-'+p.id,{A,B,res,st:done.map(({s})=>[s.n,Math.round(s.km)])});return true;
+  }catch(e){console.error(e);return false}
+}
+async function learnStation(s){
+  const k='rosnicka-st-'+s.id,old=load(k,null);if(old&&Date.now()-old.got<6*H)return old;
+  const obs=await get(`data/h/${s.id}.json`);
+  const v='temperature_2m,temperature_2m_previous_day1,temperature_2m_previous_day3';
+  const h=(await get(`https://previous-runs-api.open-meteo.com/v1/forecast?latitude=${s.lat}&longitude=${s.lon}${ok(s.el)?'&elevation='+s.el:''}&hourly=${v}&models=${Object.values(M)}&past_days=30&forecast_days=2&timeformat=unixtime`)).hourly;
+  const F=x=>{const o={};for(const m of MS){const c=h[x+'_'+M[m]];if(c?.some(ok))o[m]=c}return o},y=h.time.map(x=>obs.T[(x-obs.t0)/3600]??null),te=Date.now()/1000;
+  const i0=h.time.findIndex(x=>x>te-4*3600),F0=F('temperature_2m');for(const m in F0)F0[m]=F0[m].slice(i0,i0+14);
+  const c={got:Date.now(),A:K.learn(h.time,y,F('temperature_2m_previous_day1'),te),B:K.learn(h.time,y,F('temperature_2m_previous_day3'),te),t:h.time.slice(i0,i0+14),F:F0};
+  save(k,c);return c;
+}
+
+/* ---------- radar ---------- */
+let rad=null;
+async function radar(p){
+  if(p.lat<46||p.lat>51.3||p.lon<11||p.lon>23.5){rad=null;radarCard();return}
+  if(rad&&rad.id===p.id&&rad.lat===p.lat&&Date.now()-rad.got<4*6e4)return;
+  try{
+    const j=await get('https://api.rainviewer.com/public/weather-maps.json'),L=j.radar.past.slice(-6),n=512;
+    const F=await Promise.all(L.map(async f=>{const im=new Image();im.crossOrigin='anonymous';im.src=`${j.host}${f.path}/${n}/6/${p.lat.toFixed(4)}/${p.lon.toFixed(4)}/2/0_0.png`;await im.decode();
+      const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return K.dbz(g.getImageData(0,0,n,n).data)}));
+    const km=40075*Math.cos(p.lat*Math.PI/180)/(n*64),v=K.motion(F,n,10,km),at=L[L.length-1].time*1000;
+    if(place()!==p)return;rad={id:p.id,lat:p.lat,got:Date.now(),at,n,km,v,f:F[F.length-1]};
+  }catch(e){console.error(e);if(rad?.id!==p.id||Date.now()-rad.at>40*6e4)rad=null}
+  radarCard();
+}
+function radarCard(){
+  const el=$('#radar');if(!el)return;const p=place(),r=rad;
+  if(!r||!p||r.id!==p.id||!P||Date.now()-r.at>40*6e4){el.innerHTML='';return}
+  const now=Date.now(),S=[0,10,20,30,40,50,60].map(m=>({m,...(K.ahead(r.f,r.n,r.v||{x:0,y:0},r.n/2,r.n/2,Math.max(0,(now-r.at)/6e4+m),r.km)||{p:0,mm:0})}));
+  const T=m=>time(now+m*6e4,P.tz),mx=S.reduce((a,x)=>x.p>a.p?x:a),snow=P.temp[P.t.findIndex(x=>x>now)]<.8,co=snow?'snežiť':'pršať';
+  let s;
+  if(S[0].p>=.5){const e=S.find(x=>x.p<.3);s=e?`Radar vidí zrážky priamo nad tebou. Okolo ${T(e.m)} by mali ustať.`:'Radar vidí zrážky priamo nad tebou. Do hodiny zrejme neustanú.'}
+  else if(mx.p<.15)s=`Do ${T(60)} by nemalo ${co}.`;
+  else{const e=S.find(x=>x.p>=Math.min(.5,mx.p));s=mx.p>=.5?`Okolo ${T(e.m)} začne asi ${co}.`:`Do ${T(60)} môže ${co}, šanca je asi ${Math.round(mx.p*20)*5} %.`}
+  el.innerHTML=`<section><h2>Najbližšia hodina podľa radaru</h2><p style="margin:0 0 10px">${s}</p><div class="rb" role="img" aria-label="Šanca na zrážky po desiatich minútach: ${S.map(x=>Math.round(x.p*100)+' %').join(', ')}">${S.map(x=>`<div><span><i style="height:${Math.round(x.p*100)}%"></i></span>${T(x.m)}</div>`).join('')}</div><p class="hint" style="margin:8px 0 0">Výška stĺpca je šanca na zrážky. Snímka z ${time(r.at,P.tz)}. Slabé mrholenie radar nemusí zachytiť.</p></section>`;
+}
+
+/* ---------- miesta ---------- */
+let found=null,timer,qn=0;
+const msg=t=>{$('#msg').hidden=!t;$('#msg').textContent=t||''};
+function list(){
+  const L=found||S.places;
+  $('#list').innerHTML=L.map((p,j)=>`<div class="row"><button data-pick="${j}"><span class="${!found&&p.id===S.cur?'sel':''}">${esc(p.n)}</span>${p.a?`<small>${esc(p.a)}</small>`:''}</button>${found?'':`<button class="del" data-del="${j}" aria-label="Odstrániť ${esc(p.n)}">Odstrániť</button>`}</div>`).join('');
+}
+function choose(p){if(!S.places.some(x=>x.id===p.id))S.places.push(p);S.cur=p.id;open=null;save('rosnicka',S);$('#dPlaces').close();render();scrollTo(0,0);refresh()}
+function sheet(){found=null;qn++;clearTimeout(timer);$('#q').value='';msg('');list();$('#dPlaces').showModal()}
+$('#q').oninput=()=>{clearTimeout(timer);const q=$('#q').value.trim(),me=++qn;msg('');if(q.length<2){found=null;list();return}
+  timer=setTimeout(async()=>{try{const r=await get('https://geocoding-api.open-meteo.com/v1/search?count=8&language=sk&name='+encodeURIComponent(q));if(me!==qn)return;
+    found=(r.results||[]).map(x=>({id:'g'+x.id,n:x.name,a:[...new Set([x.admin2,x.admin1,x.country])].filter(Boolean).join(', '),lat:x.latitude,lon:x.longitude}));list();msg(found.length?'':'Také miesto som nenašiel.')}catch{if(me===qn)msg('Hľadanie teraz nefunguje. Skontroluj internet.')}},350)};
+$('#geo').onclick=async()=>{msg('Zisťujem polohu…');try{const g=await locate(),lat=+g.latitude.toFixed(3),lon=+g.longitude.toFixed(3),old=S.places.find(x=>x.id==='geo');if(old&&(Math.abs(old.lat-lat)>.02||Math.abs(old.lon-lon)>.02))try{['geo','cal-geo'].forEach(x=>localStorage.removeItem('rosnicka-'+x))}catch{}
+  if(old)Object.assign(old,{lat,lon});choose(old||{id:'geo',n:'Moja poloha',lat,lon})}catch(e){msg(e.code===1?'Prístup k polohe je vypnutý. Povoľ ho v Nastaveniach iPhonu, alebo miesto vyhľadaj.':'Polohu sa nepodarilo zistiť. Skús miesto vyhľadať.')}};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.pick)choose((found||S.places)[b.dataset.pick]);
+  else{const [p]=S.places.splice(b.dataset.del,1);try{['','cal-'].forEach(x=>localStorage.removeItem('rosnicka-'+x+p.id))}catch{}if(S.cur===p.id){S.cur=S.places[0]?.id??null;open=null}save('rosnicka',S);list();render();refresh()}};
+$('#place').onclick=sheet;$('#info').onclick=()=>$('#dInfo').showModal();
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
+$('#out').onclick=e=>{if(e.target.closest('[data-places]'))return sheet();const b=e.target.closest('[data-day]');if(!b)return;const k=b.dataset.day,x=$('.hours').scrollLeft;open=open===k?null:k;render();$('.hours').scrollLeft=x;document.getElementById('d'+k)?.focus({preventScroll:true})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();refresh()}});
+addEventListener('online',()=>refresh());
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;render()}});
+setInterval(()=>{if(document.hidden)return;if(Date.now()-lastTry>15*6e4)refresh();else if(place()&&P)radar(place());radarCard()},6e4);
+render();refresh();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
