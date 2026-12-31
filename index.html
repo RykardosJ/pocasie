@@ -187,6 +187,7 @@ dialog{margin:auto;max-width:520px;border-radius:22px}
 body[data-v=dnes] .top #place span,#temp{background-image:var(--gh);filter:drop-shadow(0 1px 2px #0009)}body[data-v=dnes] #status{color:#f1efe8}body[data-v=dnes] :is(#place svg,#info){color:var(--hico);filter:drop-shadow(0 1px 1px #0008)}
 body:not([data-v=nast]) #nast{display:none}#nast{margin-top:16px}
 #nast h3{font:700 17px/1.3 Figtree,sans-serif;margin:0 0 8px}
+.kroky{margin:0 0 12px;padding-left:22px;max-width:560px}.kroky li{margin-bottom:10px;padding-left:4px}.kroky .main{margin:8px 0 2px;max-width:340px}.main:disabled{opacity:.5}
 .farby{display:grid;gap:10px;max-width:460px}
 .farby button{display:flex;align-items:center;gap:14px;min-height:64px;padding:0 16px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:600;text-align:left}
 .farby button[aria-checked=true]{border-color:var(--frog)}
@@ -209,7 +210,10 @@ body:not([data-v=nast]) #nast{display:none}#nast{margin-top:16px}
 </div>
 <main class="wrap">
   <div id="out"></div>
-  <section id="nast"><h2>Nastavenia</h2><h3 id="fn">Farby</h3><div class="farby" role="radiogroup" aria-labelledby="fn"><button role="radio" data-farba="prirodzena"><span aria-hidden="true"><i style="background:#7fbdf2"></i><i style="background:#8fd14a"></i><i style="background:#303237"></i></span><b>Prirodzená</b><em aria-hidden="true"></em></button><button role="radio" data-farba="zlata"><span aria-hidden="true"><i style="background:#fff1c4"></i><i style="background:#e2b64d"></i><i style="background:#352c18"></i></span><b>Zlatá</b><em aria-hidden="true"></em></button><button role="radio" data-farba="ruzova"><span aria-hidden="true"><i style="background:#ffe3ee"></i><i style="background:#f290b7"></i><i style="background:#3a2530"></i></span><b>Ružová</b><em aria-hidden="true"></em></button></div><p class="hint" style="margin:12px 0 0">Mapa a obrázok s počasím ostávajú vždy v prirodzených farbách.</p></section>
+  <section id="nast"><h2>Nastavenia</h2><h3 id="fn">Farby</h3><div class="farby" role="radiogroup" aria-labelledby="fn"><button role="radio" data-farba="prirodzena"><span aria-hidden="true"><i style="background:#7fbdf2"></i><i style="background:#8fd14a"></i><i style="background:#303237"></i></span><b>Prirodzená</b><em aria-hidden="true"></em></button><button role="radio" data-farba="zlata"><span aria-hidden="true"><i style="background:#fff1c4"></i><i style="background:#e2b64d"></i><i style="background:#352c18"></i></span><b>Zlatá</b><em aria-hidden="true"></em></button><button role="radio" data-farba="ruzova"><span aria-hidden="true"><i style="background:#ffe3ee"></i><i style="background:#f290b7"></i><i style="background:#3a2530"></i></span><b>Ružová</b><em aria-hidden="true"></em></button></div><p class="hint" style="margin:12px 0 0">Mapa a obrázok s počasím ostávajú vždy v prirodzených farbách.</p>
+  <h3 style="margin-top:26px">Widget pre iPhone</h3><p class="hint">Predpoveď so žabkou priamo na ploche. Potrebuje bezplatnú appku Scriptable a robí sa na iPhone.</p>
+  <ol class="kroky"><li>Nainštaluj si <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable z App Store</a>.</li><li>Skopíruj skript:<button class="main" id="kopia" disabled>Pripravujem skript…</button></li><li>V Scriptable ťukni na <b>+</b> vpravo hore a skript vlož. Potom ťukni na jeho názov hore a premenuj ho na Rosnička.</li><li>Spusti ho tlačidlom prehrávania, vyber miesto a farby.</li><li>Na ploche podrž prst na prázdnom mieste, zvoľ Upraviť a Pridať widget, nájdi Scriptable a vyber veľkosť.</li><li>Podrž prst na novom widgete, zvoľ Upraviť widget a v riadku Script vyber Rosnička.</li></ol>
+  <p class="hint">Widget počíta s tými istými modelmi a meraniami ako appka, ale bez radaru a bez toho, čo hlásiš z okna. iPhone ho obnovuje sám, zvyčajne raz za 15 až 30 minút.</p></section>
   <footer>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD a ECMWF. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>.</footer>
 </main>
 <nav aria-label="Obrazovky">
@@ -691,7 +695,7 @@ play(0);new ResizeObserver(mapDraw).observe(cv);document.fonts?.ready.then(mapDr
 try{localStorage.removeItem('rosnicka-mapa')}catch{}
 
 /* ---------- obrazovky ---------- */
-function show(v){view=v;document.body.dataset.v=v;document.querySelectorAll('nav [data-view]').forEach(b=>b.dataset.view===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v!=='mapa')play(0);render();scrollTo(0,0);mapDraw();gridLoad()}
+function show(v){view=v;document.body.dataset.v=v;document.querySelectorAll('nav [data-view]').forEach(b=>b.dataset.view===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v!=='mapa')play(0);if(v==='nast')widgetText();render();scrollTo(0,0);mapDraw();gridLoad()}
 function paint(t){
   document.documentElement.dataset.t=t;$('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   document.querySelectorAll('[data-farba]').forEach(b=>{const on=b.dataset.farba===t;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;b.querySelector('em').textContent=on?'✓':''});
@@ -699,6 +703,11 @@ function paint(t){
 $('.farby').onclick=e=>{const b=e.target.closest('[data-farba]');if(!b)return;paint(b.dataset.farba);try{localStorage.setItem('rosnicka-farby',b.dataset.farba)}catch{}};
 $('.farby').onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const A=[...document.querySelectorAll('[data-farba]')],b=A[(A.indexOf(e.target.closest('[data-farba]'))+d+A.length)%A.length];b.click();b.focus()};
 paint(document.documentElement.dataset.t);
+/* skript sa stiahne vopred, lebo iPhone dovolí kopírovať len hneď pri ťuknutí */
+let wtxt='';const wb=$('#kopia');
+async function widgetText(){if(wtxt)return;try{const r=await fetch('widget.js');if(!r.ok)throw Error('HTTP '+r.status);wtxt=await r.text();wb.textContent='Skopírovať skript'}catch{wb.textContent='Skúsiť znova'}wb.disabled=false}
+wb.onclick=async()=>{if(!wtxt)return widgetText();let done=false;try{await navigator.clipboard.writeText(wtxt);done=true}catch{const a=document.createElement('textarea');a.value=wtxt;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();try{done=document.execCommand('copy')}catch{}a.remove()}
+  wb.textContent=done?'Skopírované ✓':'Kopírovanie sa nepodarilo';setTimeout(()=>wb.textContent='Skopírovať skript',2500)};
 $('nav').onclick=e=>{const b=e.target.closest('[data-view]');if(b)show(b.dataset.view)};
 new ResizeObserver(()=>{if(sc)scene(...sc)}).observe($('#hero'));
 
