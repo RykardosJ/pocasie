@@ -166,7 +166,7 @@ dialog{margin:auto;max-width:520px;border-radius:22px}
   <header><h2 id="hi">Odkiaľ je predpoveď</h2><button class="round" data-close aria-label="Zavrieť">✕</button></header>
   <h3>Päť modelov naraz</h3><p>Appka spája český ALADIN (2 km, na 3 dni), nemecké ICON-D2 (2 km, na 2 dni, len západ Slovenska) a ICON-EU (7 km, na 5 dní) a európske ECMWF IFS (9 km) a AIFS (umelá inteligencia) na 10 dní.</p>
   <h3>Učenie z meraní</h3><p>Pre najbližšie stanice SHMÚ porovná predpovede teploty za posledných 30 dní so skutočným meraním. Kto sa mýlil menej, má väčšiu váhu. Najbližšie hodiny opraví aj podľa toho, čo stanica namerala práve teraz. Mimo Slovenska majú modely rovnakú váhu.</p>
-  <h3>Dážď</h3><p>Percentá sú priemer šancí, ktoré udávajú modely. Rozpätie v mm ukazuje najsuchší a najmokrejší model. Najbližšia hodina spája radar, šance modelov a zrážkomer blízkej stanice. Radar sám v horách a v zime veľa dažďa nevidí. Keď ťukneš, či u teba prší, appka odhad na hodinu a pol prispôsobí. Búrky vznikajú rýchlo a vopred sa často nedajú zachytiť.</p>
+  <h3>Dážď</h3><p>Percentá sú priemer šancí, ktoré udávajú modely. Rozpätie v mm ukazuje najsuchší a najmokrejší model. Najbližšia hodina spája radar, šance modelov a zrážkomer blízkej stanice. Radar sám v horách a v zime veľa dažďa nevidí. Keď ťukneš, či u teba prší, appka odhad na hodinu a pol prispôsobí a na 6 hodín uprednostní pri zrážkach modely, ktoré to predpovedali správne. Prednosť postupne slabne. Búrky vznikajú rýchlo a vopred sa často nedajú zachytiť.</p>
   <h3>Zhoda modelov</h3><p>Tri paličky: modely sa takmer zhodujú. Dve: menšie rozdiely. Jedna: predpoveď ber s rezervou, buď sa líšia teploty, alebo jeden model čaká dážď a druhý nie.</p>
   <h3>Rosnička</h3><p>Čím krajších je najbližších 12 hodín, tým vyššie na rebríku sedí.</p>
   <h3>Výstrahy</h3><p>Appka nezobrazuje úradné výstrahy. Pri búrkach a na horách sleduj aj SHMÚ.</p>
@@ -191,7 +191,7 @@ const VARS='temperature_2m,apparent_temperature,relative_humidity_2m,precipitati
 let S=load('rosnicka',{places:[],cur:null}), P=null, open=null, seq=0, lastTry=0;
 
 /* ---------- výpočet predpovede ---------- */
-function build(raw,cal){
+function build(raw,cal,obs){
   const tz=raw.timezone||'Europe/Bratislava', h=raw.hourly, ts=h.time, t=ts.map(x=>x*1000);
   const kf=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}), hf=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'});
   const key=x=>kf.format(x), hour=x=>+hf.format(x);
@@ -200,10 +200,16 @@ function build(raw,cal){
   const series=v=>{const o={};for(const m of MS){const c=col(v,m);if(c.some(ok))o[m]=t.map((_,i)=>c[i]??null)}return o};
   const T=series('temperature_2m'),R=series('precipitation'),W=series('wind_speed_10m'),now=Date.now()/1000;
   const avg=o=>t.map((_,i)=>mean(MS.map(m=>o[m]?.[i])));
-  const pick=v=>t.map((_,i)=>{for(const m of['d2','eu','ifs','ald'])if(ok(col(v,m)[i]))return col(v,m)[i];return null});
+  // model, ktorý sedí s pozorovaním, má 6 hodín väčšiu váhu pri zrážkach; prednosť postupne slabne
+  let hit=null;
+  if(obs){const i=ts.findIndex(x=>x>=obs.at/1000),y=[],n=[];if(i>0)for(const m of Object.keys(R))if(ok(R[m][i]))((R[m][i]>=.1)===obs.wet?y:n).push(m);hit={y,n}}
+  const mix=!!(hit&&hit.y.length&&hit.n.length),trust=(m,i)=>{if(!mix||!hit.n.includes(m))return 1;const L=(t[i]-obs.at)/H,g=obs.sure?.3:.6;return L<0?1:Math.min(1,g+(1-g)*L/6)};
+  const wavg=o=>t.map((_,i)=>{let a=0,b=0;for(const m in o)if(ok(o[m][i])){const w=trust(m,i);a+=w*o[m][i];b+=w}return b?a/b:null});
+  const PR=series('precipitation_probability');
+  const pick=v=>t.map((_,i)=>{const order=['d2','eu','ifs','ald'];if(mix&&t[i]<obs.at+6*H)order.sort((a,b)=>trust(b,i)-trust(a,i));for(const m of order)if(ok(col(v,m)[i]))return col(v,m)[i];return null});
   const B=K.blend(ts,T,cal?.A,cal?.B,now);let temp=B.val;
   if(cal?.res&&now-cal.res.at<9000)temp=K.nudge(ts,temp,cal.res.v,cal.res.at,cal.res.eq);
-  const f={tz,t,dk,hour,T,R,temp,w:B.w,rain:avg(R),wind:avg(W),gust:avg(series('wind_gusts_10m')),prob:avg(series('precipitation_probability')),day:pick('is_day'),hum:pick('relative_humidity_2m')};
+  const f={tz,t,dk,hour,T,R,temp,w:B.w,rain:wavg(R),hit,wind:avg(W),gust:avg(series('wind_gusts_10m')),prob:wavg(PR),prob0:avg(PR),day:pick('is_day'),hum:pick('relative_humidity_2m')};
   f.code=pick('weather_code').map((c,i)=>{const p=f.prob[i],r=f.rain[i];
     if(c>=51&&c<95&&ok(p)&&p<25&&r<.1)return 3;
     if(c<51&&p>=60&&r>=.2)return f.temp[i]<.8?71:61;
@@ -310,7 +316,7 @@ const pct=v=>v>=10?Math.round(v/5)*5+' %':'';
 function render(){
   const p=place();$('#place span').textContent=p?p.n:'Rosnička';
   const c=p&&load('rosnicka-'+p.id,null);P=null;
-  if(c)try{P=build(c.raw,load('rosnicka-cal-'+p.id,null))}catch(e){console.error(e)}
+  if(c)try{P=build(c.raw,load('rosnicka-cal-'+p.id,null),obsFor(p))}catch(e){console.error(e)}
   const last=P&&P.t[P.t.length-1];
   if(!P||!P.days.length||Date.now()>last){
     P=null;scene(1,1,4);$('#temp').textContent='';$('#cond').textContent=p?'Čakám na predpoveď':'Kde ťa zaujíma počasie?';$('#feel').textContent='';$('#frogsay p').textContent='';
@@ -324,7 +330,9 @@ function render(){
   scene(code,f.day[near]??1,rung);
   $('#temp').textContent=deg(ip(f.temp));$('#cond').textContent=WORD[code]||'';
   $('#feel').textContent=today?`Dnes ${deg(today.min)} až ${deg(today.max)}`:'';$('#frogsay p').textContent=SAY[rung];
-  let hrs='';for(let j=i;j<Math.min(i+25,f.t.length-1);j++)hrs+=`<div class="hr"><div class="t">${j===i?'Teraz':f.hour(f.t[j])+':00'}</div>${wicon(j===i?code:f.code[j],f.day[j]??1)}<b>${deg(j===i?ip(f.temp):f.temp[j])}</b><div class="r">${pct(j===i&&S?mean(S.map(x=>x.p))*100:f.prob[j+1])}${f.rain[j+1]>=.1?'<br>'+num(f.rain[j+1])+' mm':''}</div></div>`;
+  // kód dažďa platí za predošlú hodinu, preto sa berie z ďalšieho kroku
+  const shown=j=>f.code[j+1]>=51?f.code[j+1]:f.code[j]>=51?3:f.code[j],dry=S&&mean(S.map(x=>x.p))<.3;
+  let hrs='';for(let j=i;j<Math.min(i+25,f.t.length-1);j++)hrs+=`<div class="hr"><div class="t">${j===i?'Teraz':f.hour(f.t[j])+':00'}</div>${wicon(j===i?code:shown(j),f.day[j]??1)}<b>${deg(j===i?ip(f.temp):f.temp[j])}</b><div class="r">${pct(j===i&&S?mean(S.map(x=>x.p))*100:f.prob[j+1])}${f.rain[j+1]>=.1&&!(j===i&&dry)?'<br>'+num(f.rain[j+1])+' mm':''}</div></div>`;
   const D=f.days.filter(d=>d.k>=f.dk[i]),lo=Math.min(...D.map(d=>d.min)),hi=Math.max(...D.map(d=>d.max)),sp=hi-lo||1;
   const dn=(d,j)=>d.k===f.dk[i]?'Dnes':new Intl.DateTimeFormat('sk',{timeZone:f.tz,weekday:'short'}).format(d.noon).replace(/^./,x=>x.toUpperCase());
   const dt=d=>new Intl.DateTimeFormat('sk',{timeZone:f.tz,day:'numeric',month:'numeric'}).format(d.noon);
@@ -433,10 +441,19 @@ function seenNow(p){
   if(g&&now/1000-g.at<3600)return{wet:g.mm>=.02,age:now/6e4-g.at/60,eq:g.eq,n:g.n,at:g.at*1000};
   return null;
 }
+/* pozorovanie na výber modelu: hlásenie z okna platí 6 hodín, inak zrážkomer */
+function obsFor(p){const u=load('rosnicka-vidim',null);return u&&u.id===p.id&&Date.now()-u.at<6*H?{wet:u.wet,sure:true,at:u.at}:seenNow(p)}
+function hitText(p){
+  const o=obsFor(p),h=P.hit;if(!o||!h||!(h.y.length+h.n.length))return'';
+  const w=o.wet?'zrážky':'sucho',l=a=>a.map(m=>NM[m]).join(', ').replace(/, ([^,]*)$/,' a $1'),src=o.sure?'Podľa teba':'Podľa zrážkomera';
+  if(!h.n.length)return`${src} o ${time(o.at,P.tz)} modely sedia, ${w} čakali všetky.`;
+  if(!h.y.length)return`${src} sa o ${time(o.at,P.tz)} pomýlili všetky modely, preto žiadny neuprednostňujem.`;
+  return`${src} o ${time(o.at,P.tz)} ${h.y.length>1?'sedia':'sedí'} ${l(h.y)}. Pri zrážkach ${h.y.length>1?'im':'mu'} na 6 hodín verím viac než ${h.n.length>1?'modelom':'modelu'} ${l(h.n)}.`;
+}
 function soon(f){
   const r=rad,p=place(),now=Date.now();if(!r||!p||r.id!==p.id||!f||now-r.at>40*6e4)return null;
   const seen=seenNow(p);
-  return[0,10,20,30,40,50,60].map(m=>{const t=now+m*6e4,i=f.t.findIndex(x=>x>=t),q=j=>f.prob[Math.max(1,j)]??30,h=(t-f.t[i])/H+.5,pr=h<0?q(i)*(1+h)+q(i-1)*-h:q(i)*(1-h)+q(i+1)*h, // šanca platí pre stred hodiny
+  return[0,10,20,30,40,50,60].map(m=>{const t=now+m*6e4,i=f.t.findIndex(x=>x>=t),q=j=>f.prob0[Math.max(1,j)]??30,h=(t-f.t[i])/H+.5,pr=h<0?q(i)*(1+h)+q(i-1)*-h:q(i)*(1-h)+q(i+1)*h, // šanca platí pre stred hodiny
       z=K.ahead(r.f,r.n,r.v||{x:0,y:0},r.n/2,r.n/2,Math.max(0,(now-r.at)/6e4+m),r.km);
     return{m,p:K.chance(z??-15,pr,m,seen)}});
 }
@@ -449,7 +466,7 @@ function radarCard(){
   else{const e=S.find(x=>x.p>=Math.min(.5,mx.p));s=mx.p>=.5?`Okolo ${T(e.m)} začne asi ${co}.`:`Do ${T(60)} môže ${co}, šanca je asi ${Math.round(mx.p*20)*5} %.`}
   const b=(w,t)=>`<button data-vidim="${w}" aria-pressed="${!!seen?.sure&&seen.wet===!!w}">${t}</button>`;
   el.innerHTML=`<section><h2>Najbližšia hodina</h2><p style="margin:0 0 10px">${s}</p><div class="rb" role="img" aria-label="Šanca na zrážky po desiatich minútach: ${S.map(x=>Math.round(x.p*100)+' %').join(', ')}">${S.map(x=>`<div><span><i style="height:${Math.round(x.p*100)}%"></i></span>${T(x.m)}</div>`).join('')}</div>
-  <div class="vid"><span>Čo vidíš z okna?</span>${b(1,'Prší')}${b(0,'Neprší')}</div>
+  <div class="vid"><span>Čo vidíš z okna?</span>${b(1,'Prší')}${b(0,'Neprší')}</div>${hitText(p)?`<p style="margin:10px 0 0">${hitText(p)}</p>`:''}
   <p class="hint" style="margin:8px 0 0">Výška stĺpca je šanca na zrážky. Spája radar z ${time(rad.at,P.tz)}, modely${seen?.sure?` a to, čo si videl o ${time(seen.at,P.tz)}`:seen?` a zrážkomer ${esc(seen.n)} z ${time(seen.at,P.tz)}`:''}.</p></section>`;
 }
 
