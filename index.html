@@ -193,6 +193,23 @@ body:not([data-v=nast]) #nast{display:none}#nast{margin-top:16px}
 .farby button[aria-checked=true]{border-color:var(--frog)}
 .farby span{display:flex}.farby span i{width:26px;height:26px;border-radius:50%;border:2px solid var(--card);margin-right:-8px}
 .farby b{flex:1;margin-left:6px;font-weight:600}.farby em{font-style:normal;color:var(--frog);font-size:20px}
+#vban{display:none}body[data-v=dnes] #vban:not(:empty){display:flex}
+#vban{--v:var(--mut);width:100%;align-items:center;gap:10px;min-height:46px;margin-top:10px;padding:5px 12px 5px 6px;border-radius:13px;background:var(--card);border:1.5px solid var(--v);text-align:left;line-height:1.2}
+#vban span{flex:1;font-weight:700;font-size:15px}#vban small{display:block;font-weight:500;font-size:13px;color:var(--dim)}#vban em i{font-style:normal}@media(max-width:379px){#vban em i{display:none}}#vban em{font-style:normal;font-size:13px;font-weight:600;color:var(--dim);white-space:nowrap}
+.l1{--v:#ffd23f!important}.l2{--v:#ff9a3c!important}.l3{--v:#ff5a52!important}
+.vi{flex:none;width:34px;height:34px;border-radius:9px;background:var(--v);color:#17130a;padding:5px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body:not([data-v=vys]) #vys{display:none}#vys{margin-top:16px}
+.vc{border:1px solid var(--line);border-left:6px solid var(--v);border-radius:14px;background:var(--card);padding:12px 14px;margin-bottom:12px}
+.vc header{display:flex;gap:12px;align-items:center}.vc h3{margin:0;font:700 17px/1.25 Figtree,sans-serif}.vc small{display:block;font-size:13px;color:var(--dim);font-weight:600}
+.vc p{margin:10px 0 0;font-size:15px}.vc .kd{font-weight:700}
+#vys details{margin-top:10px}#vys summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--frog);list-style:none}#vys summary::-webkit-details-marker{display:none}#vys summary:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}#vys [open]>summary:after{transform:rotate(225deg);margin-top:4px}
+.vc details{margin-top:4px!important}.vc details p{margin:0 0 6px}
+.vo{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:12px}.vo .vi{width:28px;height:28px;padding:4px}.vo div{flex:1}.vo b{display:block}.vo small{display:block;font-size:13px;color:var(--dim)}
+.vn{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px}.vn b{display:block;margin-bottom:2px}.vn.old{border:1px solid #ffc27a}
+nav svg{overflow:visible}#vdot{fill:var(--v);stroke:var(--bar);stroke-width:2;display:none}#vdot[class]{display:block}
+@media(min-width:900px){#vban{margin:0 0 20px}#vys{max-width:760px}nav button{padding:0 14px}}
+@media(max-width:899px) and (max-height:740px){#vban{margin-top:4px;min-height:44px;padding-block:3px}body[data-v=dnes]:has(#vban:not(:empty)) :is(#feel,.vid small){display:none}body[data-v=dnes]:has(#vban:not(:empty)) #hero{min-height:calc(136px + var(--st))}#vban span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:899px){nav button{font-size:11.5px}}
 </style>
 </head>
 <body data-v="dnes">
@@ -209,17 +226,20 @@ body:not([data-v=nast]) #nast{display:none}#nast{margin-top:16px}
   </div>
 </div>
 <main class="wrap">
+  <button id="vban" type="button"></button>
   <div id="out"></div>
+  <section id="vys" aria-live="polite"></section>
   <section id="nast"><h2>Nastavenia</h2><h3 id="fn">Farby</h3><div class="farby" role="radiogroup" aria-labelledby="fn"><button role="radio" data-farba="prirodzena"><span aria-hidden="true"><i style="background:#7fbdf2"></i><i style="background:#8fd14a"></i><i style="background:#303237"></i></span><b>Prirodzená</b><em aria-hidden="true"></em></button><button role="radio" data-farba="zlata"><span aria-hidden="true"><i style="background:#fff1c4"></i><i style="background:#e2b64d"></i><i style="background:#352c18"></i></span><b>Zlatá</b><em aria-hidden="true"></em></button><button role="radio" data-farba="ruzova"><span aria-hidden="true"><i style="background:#ffe3ee"></i><i style="background:#f290b7"></i><i style="background:#3a2530"></i></span><b>Ružová</b><em aria-hidden="true"></em></button></div><p class="hint" style="margin:12px 0 0">Mapa a obrázok s počasím ostávajú vždy v prirodzených farbách.</p>
   <h3 style="margin-top:26px">Widget pre iPhone</h3><p class="hint">Predpoveď so žabkou priamo na ploche. Potrebuje bezplatnú appku Scriptable a robí sa na iPhone.</p>
   <ol class="kroky"><li>Nainštaluj si <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener">Scriptable z App Store</a>.</li><li>Skopíruj skript:<button class="main" id="kopia" disabled>Pripravujem skript…</button></li><li>V Scriptable ťukni na <b>+</b> vpravo hore a skript vlož. Potom ťukni na jeho názov hore a premenuj ho na Rosnička.</li><li>Spusti ho tlačidlom prehrávania, vyber miesto a farby.</li><li>Na ploche podrž prst na prázdnom mieste, zvoľ Upraviť a Pridať widget, nájdi Scriptable a vyber veľkosť.</li><li>Podrž prst na novom widgete, zvoľ Upraviť widget a v riadku Script vyber Rosnička.</li></ol>
   <p class="hint">Widget počíta s tými istými modelmi a meraniami ako appka, ale bez radaru a bez toho, čo hlásiš z okna. iPhone ho obnovuje sám, zvyčajne raz za 15 až 30 minút.</p></section>
-  <footer>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD a ECMWF. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>.</footer>
+  <footer>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD a ECMWF. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Výstrahy: SHMÚ cez <a href="https://meteoalarm.org/">MeteoAlarm</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>.</footer>
 </main>
 <nav aria-label="Obrazovky">
   <button data-view="dnes" aria-current="page"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="5"/><path d="M13 2.500v2.500M13 21v2.500M2.500 13H5M21 13h2.500M5.600 5.600l1.800 1.800M18.600 18.600l1.800 1.800M20.400 5.600l-1.800 1.800M7.400 18.600l-1.800 1.800"/></svg>Dnes</button>
   <button data-view="dni"><svg viewBox="0 0 26 26"><rect x="3.500" y="5" width="19" height="17.500" rx="3"/><path d="M3.500 10.500h19M8.500 2.500V7M17.500 2.500V7"/></svg>Ďalšie dni</button>
   <button data-view="mapa"><svg viewBox="0 0 26 26"><path d="M9.500 4.500L3 7v15l6.500-2.500 7 2.500L23 19.500v-15L16.500 7zM9.500 4.500v15M16.500 7v15"/></svg>Mapa</button>
+  <button data-view="vys"><svg viewBox="0 0 26 26"><path d="M13 3.500L23.500 22h-21zM13 10.500v5M13 18.700v.1"/><circle id="vdot" cx="22" cy="5" r="5"/></svg>Výstrahy</button>
   <button data-view="nast"><svg viewBox="0 0 26 26"><path d="M3.500 7.500h9M19.500 7.500h3M3.500 18.500h3M13.500 18.500h9"/><circle cx="16" cy="7.500" r="3.500"/><circle cx="10" cy="18.500" r="3.500"/></svg>Nastavenia</button>
 </nav>
 </div>
@@ -240,9 +260,9 @@ body:not([data-v=nast]) #nast{display:none}#nast{margin-top:16px}
   <h3>Zhoda modelov</h3><p>V podrobnostiach dňa sa píše, či sa modely zhodujú. Na počítači to ukazujú aj paličky v tabuľke: tri znamenajú dobrú zhodu, jedna, že predpoveď treba brať s rezervou. Buď sa líšia teploty, alebo jeden model čaká dážď a druhý nie.</p>
   <h3>Mapa</h3><p>Zrážky: hodinu dozadu je meranie radaru, hodinu dopredu odhad podľa pohybu zrážok, potom priemer modelov. Teplota, oblačnosť a riziko búrok sú priemer modelov po 28 km, preto je mapa hladšia než skutočnosť. Riziko búrok počítam z energie v ovzduší (CAPE), zrážok a z toho, či búrku model priamo hlási. Namerané blesky appka nemá.</p>
   <h3>Rosnička</h3><p>Čím krajších je najbližších 12 hodín, tým vyššie na rebríku sedí.</p>
-  <h3>Výstrahy</h3><p>Appka nezobrazuje úradné výstrahy. Pri búrkach a na horách sleduj aj SHMÚ.</p>
+  <h3>Výstrahy</h3><p>Úradné výstrahy vydáva SHMÚ pre celé okresy, appka ich preberá cez MeteoAlarm. Neobnovujú sa hneď, preto je pri nich čas posledného overenia. Keď ide o bezpečnosť, pozri aj <a href="https://www.shmu.sk/sk/?page=987" target="_blank" rel="noopener">stránku SHMÚ</a>.</p>
   <h3>Súkromie</h3><p>Miesta sa ukladajú len v tomto zariadení. Súradnice miesta a siete bodov okolo neho sa posielajú službám Open-Meteo a RainViewer, hľadaný text službe Open-Meteo.</p>
-  <h3>Zdroje</h3><p>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD a ECMWF. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>. Hranice a rieky: Natural Earth.</p>
+  <h3>Zdroje</h3><p>Predpovede: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), modely ČHMÚ, DWD a ECMWF. Merania: <a href="https://opendata.shmu.sk/">SHMÚ</a> (CC BY 4.0), upravené. Výstrahy: SHMÚ cez <a href="https://meteoalarm.org/">MeteoAlarm</a> (CC BY 4.0), upravené. Radar: <a href="https://www.rainviewer.com/">RainViewer</a>. Hranice a rieky: Natural Earth. Hranice okresov: SHMÚ, zjednodušené.</p>
 </div></dialog>
 
 <script src="calc.js"></script>
@@ -391,7 +411,7 @@ const time=(x,tz)=>x?new Intl.DateTimeFormat('sk',{timeZone:tz,hour:'numeric',mi
 const bars=a=>`<span class="agree" role="img" aria-label="Zhoda modelov: ${['neznáma','nízka','stredná','vysoká'][a||0]}">${[1,2,3].map(x=>`<i class="${a>=x?'on':''}"></i>`).join('')}</span>`;
 const pct=v=>v>=10?Math.round(v/5)*5+' %':'';
 function render(){
-  const p=place();$('#place span').textContent=p?p.n:'Rosnička';
+  const p=place();warn();$('#place span').textContent=p?p.n:'Rosnička';
   const c=p&&load('rosnicka-'+p.id,null);P=null;
   if(c)try{P=build(c.raw,load('rosnicka-cal-'+p.id,null),obsFor(p))}catch(e){console.error(e)}
   const last=P&&P.t[P.t.length-1];
@@ -567,6 +587,62 @@ function radarCard(){
   <div class="vid" role="group" aria-label="Čo vidíš z okna?"><span>Čo vidíš z okna?<small>${seen?.sure?`Beriem do úvahy od ${time(seen.at,P.tz)}`:'Spresní to odhad'}</small></span>${b(1,'Prší')}${b(0,'Neprší')}</div></section>`;
 }
 
+/* ---------- výstrahy ---------- */
+let vys=load('rosnicka-vystrahy',null),okr=null,vtry=0,verr=false;
+const LV=['','Žltá výstraha, 1. stupeň','Oranžová výstraha, 2. stupeň','Červená výstraha, 3. stupeň'];
+const tri='<svg class="vi" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 3.500L23.500 22h-21zM13 10.500v5M13 18.700v.1"/></svg>';
+/* okres podľa hraníc; vzdialenosť pomáha len tesne pri zjednodušenej čiare */
+function okresOf(p){
+  if(!okr)return null;const x=p.lon*1000,y=p.lat*1000,cs=Math.cos(p.lat*Math.PI/180);let best=null,bd=6;
+  for(const id in okr){const c=okr[id][1],n=c.length;let inn=false;
+    for(let i=0,j=n-2;i<n;j=i,i+=2){const ax=c[j],ay=c[j+1],bx=c[i],by=c[i+1];
+      if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)inn=!inn;
+      const ux=(bx-ax)*cs,uy=by-ay,wx=(x-ax)*cs,wy=y-ay,t=Math.max(0,Math.min(1,(ux*wx+uy*wy)/(ux*ux+uy*uy||1))),d=Math.hypot(wx-t*ux,wy-t*uy);if(d<bd){bd=d;best=id}}
+    if(inn)return id}
+  return best;
+}
+const TZ='Europe/Bratislava';
+function when(x){
+  const k=y=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(y),d=k(x),n=Date.now(),h=time(x,TZ);
+  return d===k(n)?h:d===k(n+24*H)?'zajtra '+h:new Intl.DateTimeFormat('sk',{timeZone:TZ,weekday:'short',day:'numeric',month:'numeric'}).format(x)+' '+h;
+}
+const span=w=>w.a*1000<=Date.now()?`Platí teraz, do ${when(w.b*1000)}`:`Od ${when(w.a*1000)} do ${when(w.b*1000)}`;
+const paras=t=>esc(t).split('\n').map(x=>`<p>${x}</p>`).join('');
+function warn(){
+  const el=$('#vys'),ban=$('#vban'),dot=$('#vdot'),p=place(),now=Date.now();
+  const off=()=>{ban.textContent='';ban.className='';dot.removeAttribute('class')};
+  const link='<a href="https://www.shmu.sk/sk/?page=987" target="_blank" rel="noopener">Pozrieť na stránke SHMÚ</a>',open=[...el.querySelectorAll('details[open]')].map(d=>d.dataset.k);
+  let s='<h2>Výstrahy</h2>';
+  if(!p){off();el.innerHTML=s+'<p class="hint">Najprv vyber miesto.</p><button class="main" data-places>Vybrať miesto</button>';return}
+  if(!vys||!okr){off();if(verr)ban.innerHTML=`${tri}<span>Výstrahy sa nepodarilo načítať<small>Neviem, či nejaká platí</small></span>`;el.innerHTML=s+(verr?`<div class="vn old"><b>Výstrahy sa nepodarilo načítať</b>Neznamená to, že žiadne neplatia. ${link}</div>`:'<p class="hint">Načítavam výstrahy…</p>');return}
+  const id=okresOf(p),age=now-vys.at*1000,old=age>3*H,W=vys.w.filter(w=>w.b*1000>now),name=id&&okr[id][0];
+  if(!id){off();s+=`<div class="vn"><b>${esc(p.n)} je mimo Slovenska</b>Výstrahy tu mám len pre slovenské okresy.</div>`;}
+  const mine=W.filter(w=>w.o.includes(id)).sort((a,b)=>(a.a*1000>now)-(b.a*1000>now)||b.l-a.l||a.a-b.a),rest=W.filter(w=>!id||w.o.some(o=>o!==id));
+  const at=when(vys.at*1000);
+  if(id){
+    s+=`<p class="hint">Okres ${esc(name)}. Overené ${at}.</p>`;
+    if(old)s+=`<div class="vn old"><b>Údaje sú z ${at}</b>Novšie výstrahy tu môžu chýbať. ${link}</div>`;
+    s+=mine.length?mine.map((w,j)=>`<article class="vc l${w.l}"><header>${tri}<div><small>${LV[w.l]}</small><h3>${esc(w.e)}</h3></div></header><p class="kd">${span(w)}</p>${paras(w.x.replace('@',name))}${w.i?`<details data-k="${w.e+w.a}"><summary>Čo robiť</summary>${paras(w.i)}</details>`:''}</article>`).join('')
+      :`<div class="vn"><b>${old?'O žiadnej výstrahe neviem':'Žiadna výstraha'}</b>${old?`Pre okres ${esc(name)} vtedy žiadna neplatila.`:`Pre okres ${esc(name)} teraz SHMÚ žiadnu výstrahu nemá.`}</div>`;
+    // na hlavnú obrazovku ide najvyšší stupeň z toho, čo platí alebo začne do 24 hodín
+    const near=mine.filter(w=>w.a*1000<now+24*H).sort((a,b)=>b.l-a.l||a.a-b.a),w=near[0];
+    if(w){ban.className='l'+w.l;const n=mine.length-1;ban.innerHTML=`${tri}<span>${esc(w.e)}<small>${LV[w.l].split(' ')[0]}, ${w.a*1000<=now?'platí do '+when(w.b*1000):'od '+when(w.a*1000)}${old?`, overené ${at}`:''}</small></span>${n?`<em>+${n}<i> ${n>4?'ďalších':n>1?'ďalšie':'ďalšia'}</i></em>`:''}`;dot.setAttribute('class','l'+w.l)}
+    else{off();if(age>6*H)ban.innerHTML=`${tri}<span>Výstrahy nie sú čerstvé<small>Naposledy overené ${at}</small></span>`}
+  }
+  if(rest.length)s+=`<details data-k="rest"><summary>${id?'Inde na Slovensku':'Na Slovensku'}</summary>${rest.map(w=>{const o=w.o.filter(x=>x!==id&&okr[x]).map(x=>okr[x][0]).sort((a,b)=>a.localeCompare(b,'sk'));return `<div class="vo l${w.l}">${tri}<div><b>${esc(w.e)}</b><small>${LV[w.l]}. ${span(w)}</small>${o.map(esc).join(', ')}</div></div>`}).join('')}</details>`;
+  el.innerHTML=s+`<p class="hint" style="margin-top:14px">Vydáva SHMÚ, preberám cez MeteoAlarm. ${old||!id?'':link+'.'}</p>`;
+  el.querySelectorAll('details').forEach(d=>{if(open.includes(d.dataset.k))d.open=true});
+}
+async function warnLoad(){
+  if(Date.now()-vtry<5*6e4){warn();return}vtry=Date.now();
+  try{
+    if(!okr)okr=await get('okresy.json');
+    const j=await get('data/vystrahy.json');if(!Array.isArray(j.w)||!ok(j.at))throw Error('výstrahy');vys=j;verr=false;save('rosnicka-vystrahy',j);
+  }catch(e){console.error(e);verr=true;vtry-=4*6e4}
+  warn();
+}
+$('#vban').onclick=()=>show('vys');$('#vys').onclick=e=>{if(e.target.closest('[data-places]'))sheet()};
+
 /* ---------- mapa ---------- */
 const mapEl=document.createElement('section');mapEl.id='mapa';mapEl.setAttribute('aria-label','Mapa');
 const LAY={zrazky:'Zrážky',teplota:'Teplota',oblacnost:'Oblačnosť',burky:'Búrky'};
@@ -732,11 +808,11 @@ $('#place').onclick=sheet;$('#info').onclick=()=>$('#dInfo').showModal();
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
 $('#out').onclick=e=>{if(e.target.closest('[data-places]'))return sheet();const v=e.target.closest('[data-vidim]');if(v){const w=v.dataset.vidim==='1',on=v.getAttribute('aria-pressed')==='true';if(on)localStorage.removeItem('rosnicka-vidim');else save('rosnicka-vidim',{id:S.cur,at:Date.now(),wet:w});render();$(`[data-vidim="${v.dataset.vidim}"]`)?.focus({preventScroll:true});return}
   const b=e.target.closest('[data-day]');if(!b)return;const k=b.dataset.day,x=$('.hours').scrollLeft;open=open===k?null:k;render();$('.hours').scrollLeft=x;document.getElementById('d'+k)?.focus({preventScroll:true})};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();refresh()}});
-addEventListener('online',()=>refresh());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();refresh();warnLoad()}});
+addEventListener('online',()=>{refresh();warnLoad()});
 let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;render()}});
-setInterval(()=>{if(document.hidden)return;if(Date.now()-lastTry>15*6e4)refresh();else if(place()&&P)radar(place());radarCard();mapDraw();gridLoad()},6e4);
-render();refresh();
+setInterval(()=>{if(document.hidden)return;if(Date.now()-lastTry>15*6e4)refresh();else if(place()&&P)radar(place());radarCard();warnLoad();mapDraw();gridLoad()},6e4);
+render();refresh();warnLoad();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
