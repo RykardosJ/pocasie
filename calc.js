@@ -57,6 +57,18 @@ function nudge(t,val,res,at,eq){
   return val.map((v,i)=>{const L=(t[i]-at)/HR;return ok(v)&&L>=0&&L<24?v+a*Math.exp(-L/tau)*res:v});
 }
 
+/* Pravdepodobnosť, že zrážky padajú ako sneh.
+   a: podiel snehu v zrážkach podľa modelov, ktoré ho počítajú (hodina a jej susedia), T: predpovedaná teplota, mm: zrážky za hodinu,
+   seen: {snow 0..1, h hodín od merania, eq km} druh zrážok nameraný na blízkej stanici.
+   Koeficienty: logistická regresia na 27 staniciach SHMÚ, december 2026. Silnejšie zrážky vzduch ochladia k nule a dážď prejde do snehu. */
+function snow(a,T,mm,seen=null){
+  if(!ok(T)||T>4)return 0;
+  if(!ok(a))a=Math.min(1,Math.max(0,.5-(T-1)*.4));
+  let x=-.65+3.75*a-.8*Math.max(-2,T)+1.4*Math.log(Math.min(3,Math.max(.1,mm||0))+.05);
+  if(seen&&seen.h>-2&&seen.h<24)x+=(2*seen.snow-1)*3*Math.exp(-Math.max(0,seen.h)/9-seen.eq/15);
+  return 1/(1+Math.exp(-x));
+}
+
 /* ---- radar ---- */
 /* paleta RainViewer „Universal Blue“ → dBZ. Slabé odrazy (−10 až 14 dBZ) sú polopriehľadné a spozná ich priehľadnosť. V snímke je uložené dBZ+20, 0 = nič. */
 const WEAK=[20,25,30,36,41,46,52,57,62,68,73,78,84,89,94,100,110,120,130,140,150,160,170,180,190];
@@ -110,6 +122,6 @@ function chance(z,prob,L=0,seen=null){
   }
   return 1/(1+Math.exp(-x));
 }
-return{ok,dist,near,learn,proxy,merge,blend,nudge,dbz,motion,ahead,chance};
+return{ok,dist,near,learn,proxy,merge,blend,nudge,snow,dbz,motion,ahead,chance};
 })();
 if(typeof module!=='undefined')module.exports=K;

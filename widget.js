@@ -2,7 +2,7 @@
 // These must be at the very top of the file. Do not edit.
 // icon-color: yellow; icon-glyph: cloud-sun-rain;
 
-/* Rosnička: widget predpovede počasia pre Scriptable. Verzia 2026-12-31.
+/* Rosnička: widget predpovede počasia pre Scriptable. Verzia 2027-01-02.
    Nič tu netreba meniť. Miesto a farby sa vyberú po spustení skriptu v appke Scriptable.
    Zložené príkazom `node skript/widget.mjs` z tých istých výpočtov, aké má https://rykardosj.github.io/pocasie/ */
 
@@ -64,12 +64,24 @@ function nudge(t,val,res,at,eq){
   const g=Math.exp(-eq/8),a=(.4+.3*g)*Math.exp(-Math.max(0,eq-15)/20),tau=3+3*g;
   return val.map((v,i)=>{const L=(t[i]-at)/HR;return ok(v)&&L>=0&&L<24?v+a*Math.exp(-L/tau)*res:v});
 }
-const K={ok,near,learn,proxy,merge,blend,nudge};
+
+/* Pravdepodobnosť, že zrážky padajú ako sneh.
+   a: podiel snehu v zrážkach podľa modelov, ktoré ho počítajú (hodina a jej susedia), T: predpovedaná teplota, mm: zrážky za hodinu,
+   seen: {snow 0..1, h hodín od merania, eq km} druh zrážok nameraný na blízkej stanici.
+   Koeficienty: logistická regresia na 27 staniciach SHMÚ, december 2026. Silnejšie zrážky vzduch ochladia k nule a dážď prejde do snehu. */
+function snow(a,T,mm,seen=null){
+  if(!ok(T)||T>4)return 0;
+  if(!ok(a))a=Math.min(1,Math.max(0,.5-(T-1)*.4));
+  let x=-.65+3.75*a-.8*Math.max(-2,T)+1.4*Math.log(Math.min(3,Math.max(.1,mm||0))+.05);
+  if(seen&&seen.h>-2&&seen.h<24)x+=(2*seen.snow-1)*3*Math.exp(-Math.max(0,seen.h)/9-seen.eq/15);
+  return 1/(1+Math.exp(-x));
+}
+const K={ok,near,learn,proxy,merge,blend,nudge,snow};
 const H=36e5,mean=a=>{a=a.filter(ok);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
 const deg=v=>ok(v)?String(Math.round(v)||0).replace('-','−')+'°':'–',num=(v,d=1)=>ok(v)?v.toFixed(d).replace('.',','):'–';
 const M={ald:'chmi_aladin_central_europe_2km',d2:'dwd_icon_d2',eu:'dwd_icon_eu',ifs:'ecmwf_ifs',ai:'ecmwf_aifs025_single',wn3:'google_weathernext3_ensemble_mean'}, MS=Object.keys(M);
 const NM={ald:'ALADIN',d2:'ICON-D2',eu:'ICON-EU',ifs:'ECMWF IFS',ai:'ECMWF AIFS',wn3:'Google WeatherNext 3'};
-const VARS='temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,is_day';
+const VARS='temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,is_day,snowfall';
 function build(raw,cal,obs){
   const tz=raw.timezone||'Europe/Bratislava', h=raw.hourly, ts=h.time, t=ts.map(x=>x*1000);
   const kf=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}), hf=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',hourCycle:'h23'});
@@ -93,9 +105,10 @@ function build(raw,cal,obs){
     if(c>=51&&c<95&&ok(p)&&p<25&&r<.1)return 3;
     if(c<51&&p>=60&&r>=.2)return f.temp[i]<.8?71:61;
     return c});
-  // druh zrážok: 0 dážď, 1 sneh, medzi tým oboje; rozhodujú modely, pri jasnej teplote ona
-  f.wt=t.map((_,i)=>{const T0=f.temp[i],V=MS.map(m=>col('weather_code',m)[i]).filter(c=>c>=51&&c<95),s=V.length?V.filter(c=>kind(c)==='snow').length/V.length:null;
-    return T0>3?0:T0<-1?1:s===null?(T0<.3?1:T0>1.5?0:.5):s>=.75?1:s<=.25?0:.5});
+  // druh zrážok: 0 dážď, 1 sneh, .5 oboje. Google a AIFS sneh od dažďa nerozlišujú, preto rozhodujú len modely, ktoré sneženie počítajú
+  const SN=['ald','d2','eu','ifs'].map(m=>[col('precipitation',m),col('snowfall',m)]),d0=cal?.druh;
+  f.wt=t.map((_,i)=>{const a=mean(SN.map(([p,s])=>{let P=0,Q=0;for(let j=Math.max(0,i-1);j<=i+1;j++)if(ok(p[j])&&ok(s[j])){P+=p[j];Q+=s[j]/.7}return P>=.1?Math.min(1,Q/P):null})),
+    q=K.snow(a,f.temp[i],f.rain[i],d0?{snow:d0.v,h:(ts[i]-d0.at)/3600,eq:d0.eq}:null);return q>.6?1:q<.2?0:.5});
   f.code=f.code.map((c,i)=>{const k=c>=51&&c<95&&![56,57,66,67].includes(c)?kind(c):'';if(!k)return c;const w=f.wt[i],r=f.rain[i];return w===.5?68:w===1&&k==='rain'?(r>=2?75:r>=1?73:71):w===0&&k==='snow'?(r>=4?65:r>=1.5?63:61):c});
   // pocitová teplota: rozdiel oproti skutočnej z modelu, pripočítaný k predpovedi
   f.feel=t.map((_,i)=>{const d=mean(MS.map(m=>{const a=col('apparent_temperature',m)[i],b=col('temperature_2m',m)[i];return ok(a)&&ok(b)?a-b:null}));return ok(f.temp[i])&&d!==null?f.temp[i]+d:null});
@@ -152,7 +165,7 @@ async function get(url){
 let idx=null;
 async function calibrate(p,raw){
   try{
-    if(!idx||Date.now()-idx.got>10*6e4){const j=await get('data/stanice.json');idx={got:Date.now(),s:j.s.map(([id,n,lat,lon,el,at,v,rain])=>({id,n,lat,lon,el,at,v,rain}))}}
+    if(!idx||Date.now()-idx.got>10*6e4){const j=await get('data/stanice.json');idx={got:Date.now(),s:j.s.map(([id,n,lat,lon,el,at,v,rain,druh])=>({id,n,lat,lon,el,at,v,rain,druh}))}}
     const st=K.near({lat:p.lat,lon:p.lon,el:raw.elevation},idx.s);if(!st.length)return false;
     const done=[];
     for(const s of st)try{done.push({s,c:await learnStation(s)})}catch(e){console.error(e)}
@@ -163,7 +176,8 @@ async function calibrate(p,raw){
       const {s,c}=d,v=K.blend(c.t,c.F,A,B,s.at).val,i=c.t.findIndex((x,i)=>x<=s.at&&c.t[i+1]>s.at);
       if(i>=0&&ok(v[i])&&ok(v[i+1])){const w=(s.at-c.t[i])/3600;res={v:Math.max(-8,Math.min(8,s.v-v[i]*(1-w)-v[i+1]*w)),at:s.at,eq:s.eq,n:s.n,km:s.km,t:s.v}}}
     const g=st.find(s=>ok(s.rain)&&s.eq<15&&now-s.at<3600);
-    save('rosnicka-cal-'+p.id,{A,B,res,wet:g?{n:g.n,at:g.at,mm:g.rain,eq:g.eq}:null,st:done.map(({s})=>[s.n,Math.round(s.km)])});return true;
+    const e=st.find(s=>ok(s.druh)&&s.eq<30&&now-s.at<12*3600);
+    save('rosnicka-cal-'+p.id,{A,B,res,druh:e?{v:e.druh,at:e.at,eq:e.eq,n:e.n}:null,wet:g?{n:g.n,at:g.at,mm:g.rain,eq:g.eq}:null,st:done.map(({s})=>[s.n,Math.round(s.km)])});return true;
   }catch(e){console.error(e);return false}
 }
 async function learnStation(s){
